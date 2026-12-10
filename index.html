@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RC Plan Pro - 2D/3D Structural Framing & BOQ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { user-select: none; -webkit-user-select: none; }
+    canvas { background-color: #ffffff; cursor: crosshair; touch-action: manipulation; max-width: 100%; height: auto; }
+    canvas.mode-3d { background-color: #0f172a; cursor: grab; touch-action: none; }
+    canvas.mode-3d:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="bg-slate-100 h-screen flex flex-col overflow-hidden font-sans">
+
+  <!-- Top Navbar -->
+  <header class="bg-slate-900 text-white px-4 py-2 flex flex-wrap items-center justify-between gap-2 shadow z-10">
+    <div class="flex items-center gap-3">
+      <span class="font-bold text-blue-400 text-lg tracking-tight">RC Plan <span class="text-xs bg-blue-600 text-white px-1.5 py-0.5 rounded ml-1">PRO</span></span>
+      <div class="bg-slate-800 p-0.5 rounded-lg flex text-xs ml-2 border border-slate-700">
+        <button id="btn-view-2d" onclick="setViewMode('2d')" class="px-3 py-1 rounded-md bg-blue-600 text-white font-medium transition">ผัง 2D</button>
+        <button id="btn-view-3d" onclick="setViewMode('3d')" class="px-3 py-1 rounded-md text-slate-300 hover:text-white font-medium transition">โครงสร้าง 3D</button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 text-xs">
+      <button onclick="undoLast()" class="bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded font-medium">↩ ย้อนกลับ</button>
+      <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded font-medium">📥 Export BOQ (.csv)</button>
+      <button onclick="clearAll()" class="bg-rose-600 hover:bg-rose-700 px-3 py-1.5 rounded font-medium">ล้างผัง</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex flex-col md:flex-row flex-1 overflow-hidden">
+
+    <!-- Left Tool Palette -->
+    <aside class="w-full md:w-64 max-h-[38vh] md:max-h-none bg-white border-b md:border-b-0 md:border-r border-slate-200 p-3 flex flex-col gap-2.5 shadow-sm overflow-y-auto shrink-0">
+      <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">1. เลือกเครื่องมือ</div>
+
+      <!-- Column -->
+      <div class="space-y-1">
+        <button id="tool-column" onclick="setTool('column')" class="tool-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium bg-blue-50 text-blue-700 border border-blue-200">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 bg-slate-900 inline-block"></span>
+            <span>เสา (Column)</span>
+          </div>
+          <span class="text-xs opacity-75">จุดตัด</span>
+        </button>
+        <select id="col-type" class="w-full text-xs border border-slate-200 rounded px-2 py-1.5 bg-slate-50 text-slate-700">
+          <option value="C1|0.20x0.20">C1 (0.20 x 0.20 ม.)</option>
+          <option value="C2|0.25x0.25">C2 (0.25 x 0.25 ม.)</option>
+        </select>
+      </div>
+
+      <!-- Beam -->
+      <div class="space-y-1">
+        <button id="tool-beam" onclick="setTool('beam')" class="tool-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 border border-transparent">
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-1.5 bg-blue-600 inline-block"></span>
+            <span>คาน (Beam)</span>
+          </div>
+          <span class="text-xs opacity-75">แตะ 2 จุด</span>
+        </button>
+        <select id="beam-type" class="w-full text-xs border border-slate-200 rounded px-2 py-1.5 bg-slate-50 text-slate-700">
+          <option value="B1|0.20x0.40|#2563eb">B1 คานหลัก (0.20x0.40)</option>
+          <option value="B2|0.15x0.35|#0284c7">B2 คานซอย (0.15x0.35)</option>
+          <option value="GB|0.20x0.50|#7c3aed">GB คานคอดิน (0.20x0.50)</option>
+        </select>
+      </div>
+
+      <!-- Slab -->
+      <div class="space-y-1">
+        <button id="tool-slab" onclick="setTool('slab')" class="tool-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 border border-transparent">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 bg-emerald-200 border border-emerald-500 inline-block"></span>
+            <span>แผ่นพื้น (Slab)</span>
+          </div>
+          <span class="text-xs opacity-75">กลางช่อง</span>
+        </button>
+        <select id="slab-type" class="w-full text-xs border border-slate-200 rounded px-2 py-1.5 bg-slate-50 text-slate-700">
+          <option value="S1|0.10|rgba(167,243,208,0.45)|#065f46">S1 พื้นหล่อในที่ หนา 10 ซม.</option>
+          <option value="PS|0.05|rgba(253,230,138,0.50)|#92400e">PS พื้นสำเร็จ+Topping 5 ซม.</option>
+        </select>
+      </div>
+
+      <hr class="my-1 border-slate-200" />
+
+      <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">2. ระยะ Grid Line (เมตร)</div>
+      <div class="space-y-2 text-xs">
+        <div>
+          <label class="text-slate-600 block mb-0.5">แกน X (ซ้ายไปขวา)</label>
+          <input id="gridXInput" type="text" value="4.0, 4.0, 3.5" class="w-full border border-slate-300 rounded px-2 py-1 font-mono" onchange="updateGrid()" />
+        </div>
+        <div>
+          <label class="text-slate-600 block mb-0.5">แกน Y (บนลงล่าง)</label>
+          <input id="gridYInput" type="text" value="3.5, 4.0, 4.0" class="w-full border border-slate-300 rounded px-2 py-1 font-mono" onchange="updateGrid()" />
+        </div>
+      </div>
+
+      <div class="md:mt-auto bg-slate-900 text-slate-100 rounded-lg p-3 text-xs space-y-1.5 shadow-inner">
+        <div class="font-bold text-blue-400 border-b border-slate-700 pb-1 flex justify-between">
+          <span>สรุปปริมาณงาน (BOQ)</span>
+          <span class="text-[10px] text-slate-400 font-normal">Auto-Save</span>
+        </div>
+        <div class="flex justify-between"><span>เสาทั้งหมด:</span> <span id="stat-col" class="font-bold text-white">0 ต้น</span></div>
+        <div class="flex justify-between"><span>ความยาวคานรวม:</span> <span id="stat-beam" class="font-bold text-white">0.00 ม.</span></div>
+        <div class="flex justify-between"><span>พื้นที่พื้นรวม:</span> <span id="stat-slab" class="font-bold text-white">0.00 ตร.ม.</span></div>
+        <div class="flex justify-between text-emerald-400 pt-1 border-t border-slate-800">
+          <span>คอนกรีตโครงสร้างรวม:</span> <span id="stat-conc" class="font-bold">0.00 ลบ.ม.</span>
+        </div>
+        <div class="text-[10px] text-slate-500">* คลิกซ้ำตำแหน่งเดิมเพื่อลบชิ้นส่วน</div>
+      </div>
+    </aside>
+
+    <!-- Drawing Canvas -->
+    <main class="flex-1 relative bg-slate-200 flex items-center justify-center overflow-auto p-2 md:p-4">
+      <canvas id="planCanvas" width="960" height="680" class="shadow-lg rounded border border-slate-300"></canvas>
+      <div id="status-bar" class="absolute bottom-4 left-4 bg-slate-900/90 text-white text-xs px-3.5 py-1.5 rounded-full shadow">
+        โหมด 2D: คลิกที่จุดตัด Grid เพื่อวาง/ลบเสา
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    const canvas = document.getElementById('planCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const OFFSET_X = 120;
+    const OFFSET_Y = 95;
+    const FLOOR_HEIGHT = 3.2;
+    const SNAP_RADIUS = 22;
+
+    let viewMode = '2d';
+    let gridX = [4.0, 4.0, 3.5];
+    let gridY = [3.5, 4.0, 4.0];
+
+    let currentTool = 'column';
+    let columns = [];
+    let beams = [];
+    let slabs = [];
+    let historyStack = [];
+    let beamStart = null;
+    let hoverNode = null;
+
+    // 3D camera
+    let rotZ = -0.65;
+    let rotX = 0.85;
+    let zoom3D = 1;
+    let isDragging3D = false;
+    let lastMouse = { x: 0, y: 0 };
+
+    // ---------- Auto-Fit Scale ----------
+    function getScale() {
+      const totalW = gridX.reduce((a, b) => a + b, 0);
+      const totalH = gridY.reduce((a, b) => a + b, 0);
+      const availW = canvas.width - OFFSET_X - 80;
+      const availH = canvas.height - OFFSET_Y - 70;
+      return Math.min(65, availW / Math.max(totalW, 1), availH / Math.max(totalH, 1));
+    }
+
+    // ---------- State ----------
+    function syncGridInputs() {
+      document.getElementById('gridXInput').value = gridX.join(', ');
+      document.getElementById('gridYInput').value = gridY.join(', ');
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('rc_plan_pro_v2');
+        if (saved) {
+          const data = JSON.parse(saved);
+          gridX = data.gridX || gridX;
+          gridY = data.gridY || gridY;
+          columns = data.columns || [];
+          beams = data.beams || [];
+          slabs = data.slabs || [];
+        }
+      } catch (e) {}
+      syncGridInputs();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('rc_plan_pro_v2', JSON.stringify({ gridX, gridY, columns, beams, slabs }));
+      } catch (e) {}
+    }
+
+    function pushHistory() {
+      historyStack.push(JSON.stringify({ gridX, gridY, columns, beams, slabs }));
+      if (historyStack.length > 30) historyStack.shift();
+    }
+
+    function undoLast() {
+      if (historyStack.length === 0) return;
+      const prev = JSON.parse(historyStack.pop());
+      gridX = prev.gridX;
+      gridY = prev.gridY;
+      columns = prev.columns;
+      beams = prev.beams;
+      slabs = prev.slabs;
+      beamStart = null;
+      syncGridInputs();
+      saveState();
+      updateStats();
+      draw();
+    }
+
+    // ---------- View / Tool ----------
+    function setViewMode(mode) {
+      viewMode = mode;
+      beamStart = null;
+      const btn2d = document.getElementById('btn-view-2d');
+      const btn3d = document.getElementById('btn-view-3d');
+      if (mode === '2d') {
+        canvas.classList.remove('mode-3d');
+        btn2d.className = 'px-3 py-1 rounded-md bg-blue-600 text-white font-medium transition';
+        btn3d.className = 'px-3 py-1 rounded-md text-slate-300 hover:text-white font-medium transition';
+        setTool(currentTool);
+      } else {
+        canvas.classList.add('mode-3d');
+        btn3d.className = 'px-3 py-1 rounded-md bg-blue-600 text-white font-medium transition';
+        btn2d.className = 'px-3 py-1 rounded-md text-slate-300 hover:text-white font-medium transition';
+        document.getElementById('status-bar').innerText = 'โหมด 3D: ลากเพื่อหมุน / ล้อเมาส์เพื่อซูม';
+      }
+      draw();
+    }
+
+    function setTool(tool) {
+      currentTool = tool;
+      beamStart = null;
+      if (viewMode === '3d') { setViewMode('2d'); return; }
+
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-50', 'text-blue-700', 'border-blue-200');
+        btn.classList.add('text-slate-700', 'border-transparent');
+      });
+      const activeBtn = document.getElementById(`tool-${tool}`);
+      activeBtn.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-200');
+      activeBtn.classList.remove('text-slate-700', 'border-transparent');
+
+      const msg = {
+        column: 'โหมด 2D: แตะจุดตัด Grid เพื่อวาง/ลบเสา',
+        beam: 'โหมด 2D: แตะ 2 จุดเพื่อวางคาน (แตะเส้นเดิมซ้ำเพื่อลบ)',
+        slab: 'โหมด 2D: แตะกลางช่อง Grid เพื่อวาง/ลบแผ่นพื้น'
+      };
+      document.getElementById('status-bar').innerText = msg[tool];
+      draw();
+    }
+
+    // ---------- Grid ----------
+    function updateGrid() {
+      const parseArr = (str) => str.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v) && v > 0);
+      const newX = parseArr(document.getElementById('gridXInput').value);
+      const newY = parseArr(document.getElementById('gridYInput').value);
+      const nx = newX.length > 0 ? newX : gridX;
+      const ny = newY.length > 0 ? newY : gridY;
+
+      const changed = nx.join() !== gridX.join() || ny.join() !== gridY.join();
+      if (!changed) { syncGridInputs(); return; }
+
+      if ((columns.length || beams.length || slabs.length) &&
+          !confirm('การเปลี่ยนระยะ Grid จะล้างผังปัจจุบัน (กด ย้อนกลับ เพื่อกู้คืนได้) ต้องการดำเนินการต่อหรือไม่?')) {
+        syncGridInputs();
+        return;
+      }
+
+      pushHistory();
+      gridX = nx;
+      gridY = ny;
+      columns = []; beams = []; slabs = [];
+      beamStart = null;
+      syncGridInputs();
+      saveState();
+      updateStats();
+      draw();
+    }
+
+    function clearAll(confirmAsk = true) {
+      if (!columns.length && !beams.length && !slabs.length) return;
+      if (confirmAsk && !confirm('ต้องการล้างผังโครงสร้างทั้งหมดใช่หรือไม่?')) return;
+      pushHistory();
+      columns = []; beams = []; slabs = [];
+      beamStart = null;
+      saveState();
+      updateStats();
+      draw();
+    }
+
+    function getGridCoords() {
+      let xs = [0], ys = [0];
+      gridX.forEach(d => xs.push(xs[xs.length - 1] + d));
+      gridY.forEach(d => ys.push(ys[ys.length - 1] + d));
+      return { xs, ys };
+    }
+
+    function toCanvas(mx, my) {
+      const s = getScale();
+      return { x: OFFSET_X + mx * s, y: OFFSET_Y + my * s };
+    }
+
+    // ---------- Pointer input ----------
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * canvas.width / rect.width,
+        y: (e.clientY - rect.top) * canvas.height / rect.height
+      };
+    }
+
+    function findNode(mx, my) {
+      const { xs, ys } = getGridCoords();
+      let best = null, bestD = SNAP_RADIUS;
+      xs.forEach((gx, i) => {
+        ys.forEach((gy, j) => {
+          const pt = toCanvas(gx, gy);
+          const d = Math.hypot(pt.x - mx, pt.y - my);
+          if (d < bestD) { bestD = d; best = { i, j, gx, gy }; }
+        });
+      });
+      return best;
+    }
+
+    // ตรวจจับการคลิกใกล้เส้นคานเพื่อลบได้โดยตรง
+    function findBeamNear(mx, my) {
+      for (let idx = 0; idx < beams.length; idx++) {
+        const b = beams[idx];
+        const p1 = toCanvas(b.start.gx, b.start.gy);
+        const p2 = toCanvas(b.end.gx, b.end.gy);
+        const l2 = Math.hypot(p2.x - p1.x, p2.y - p1.y) ** 2;
+        if (l2 === 0) continue;
+        let t = ((mx - p1.x) * (p2.x - p1.x) + (my - p1.y) * (p2.y - p1.y)) / l2;
+        t = Math.max(0.15, Math.min(0.85, t)); // เว้นช่วงหัว-ท้ายไว้ให้คลิกจุดตัดเสา
+        const projX = p1.x + t * (p2.x - p1.x);
+        const projY = p1.y + t * (p2.y - p1.y);
+        if (Math.hypot(mx - projX, my - projY) < 12) return idx;
+      }
+      return -1;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (viewMode === '3d') {
+        isDragging3D = true;
+        lastMouse = { x: e.clientX, y: e.clientY };
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+    });
+
+    const endDrag = () => { isDragging3D = false; };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (viewMode === '3d') {
+        if (isDragging3D) {
+          const dx = e.clientX - lastMouse.x;
+          const dy = e.clientY - lastMouse.y;
+          rotZ += dx * 0.01;
+          rotX = Math.max(0.2, Math.min(1.45, rotX + dy * 0.01));
+          lastMouse = { x: e.clientX, y: e.clientY };
+          draw();
+        }
+        return;
+      }
+      if (e.pointerType !== 'mouse') return;
+      const p = getPos(e);
+      hoverNode = findNode(p.x, p.y);
+      draw();
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      if (viewMode !== '3d') return;
+      e.preventDefault();
+      zoom3D = Math.max(0.4, Math.min(3, zoom3D * (e.deltaY < 0 ? 1.1 : 0.9)));
+      draw();
+    }, { passive: false });
+
+    canvas.addEventListener('click', (e) => {
+      if (viewMode === '3d') return;
+      const { x: mx, y: my } = getPos(e);
+      const { xs, ys } = getGridCoords();
+      hoverNode = findNode(mx, my);
+
+      if (currentTool === 'column' && hoverNode) {
+        pushHistory();
+        const [tag, size] = document.getElementById('col-type').value.split('|');
+        const idx = columns.findIndex(c => c.i === hoverNode.i && c.j === hoverNode.j);
+        if (idx >= 0) columns.splice(idx, 1);
+        else columns.push({ ...hoverNode, tag, size });
+      }
+      else if (currentTool === 'beam') {
+        if (hoverNode) {
+          if (!beamStart) {
+            beamStart = { ...hoverNode };
+          } else {
+            if (beamStart.i !== hoverNode.i || beamStart.j !== hoverNode.j) {
+              pushHistory();
+              const [tag, size, color] = document.getElementById('beam-type').value.split('|');
+              const length = Math.hypot(hoverNode.gx - beamStart.gx, hoverNode.gy - beamStart.gy);
+              // ป้องกันคานซ้อนทับตำแหน่งเดิม (อัปเดตทับเส้นเดิมแทน)
+              const dupIdx = beams.findIndex(b =>
+                (b.start.i === beamStart.i && b.start.j === beamStart.j && b.end.i === hoverNode.i && b.end.j === hoverNode.j) ||
+                (b.start.i === hoverNode.i && b.start.j === hoverNode.j && b.end.i === beamStart.i && b.end.j === beamStart.j)
+              );
+              const newBeam = { start: beamStart, end: { ...hoverNode }, length, tag, size, color };
+              if (dupIdx >= 0) beams[dupIdx] = newBeam;
+              else beams.push(newBeam);
+            }
+            beamStart = null;
+          }
+        } else {
+          // คลิกกลางเส้นคานเพื่อลบเฉพาะเส้นนั้น
+          const bIdx = findBeamNear(mx, my);
+          if (bIdx >= 0) {
+            pushHistory();
+            beams.splice(bIdx, 1);
+            beamStart = null;
+          }
+        }
+      }
+      else if (currentTool === 'slab') {
+        outer:
+        for (let i = 0; i < gridX.length; i++) {
+          for (let j = 0; j < gridY.length; j++) {
+            const p1 = toCanvas(xs[i], ys[j]);
+            const p2 = toCanvas(xs[i + 1], ys[j + 1]);
+            if (mx > p1.x && mx < p2.x && my > p1.y && my < p2.y) {
+              pushHistory();
+              const [tag, thick, fill, textCol] = document.getElementById('slab-type').value.split('|');
+              const idx = slabs.findIndex(s => s.i === i && s.j === j);
+              if (idx >= 0) slabs.splice(idx, 1);
+              else slabs.push({ i, j, w: gridX[i], h: gridY[j], tag, thick: parseFloat(thick), fill, textCol });
+              break outer;
+            }
+          }
+        }
+      }
+      saveState();
+      updateStats();
+      draw();
+    });
+
+    // ---------- BOQ ----------
+    function parseDim(sizeStr) {
+      const [w, h] = sizeStr.split('x').map(Number);
+      return w * h;
+    }
+
+    function updateStats() {
+      document.getElementById('stat-col').innerText = `${columns.length} ต้น`;
+      const totalBeam = beams.reduce((sum, b) => sum + b.length, 0);
+      document.getElementById('stat-beam').innerText = `${totalBeam.toFixed(2)} ม.`;
+      const totalSlab = slabs.reduce((sum, s) => sum + (s.w * s.h), 0);
+      document.getElementById('stat-slab').innerText = `${totalSlab.toFixed(2)} ตร.ม.`;
+
+      const colVol = columns.reduce((sum, c) => sum + parseDim(c.size) * FLOOR_HEIGHT, 0);
+      const beamVol = beams.reduce((sum, b) => sum + parseDim(b.size) * b.length, 0);
+      const slabVol = slabs.reduce((sum, s) => sum + (s.w * s.h * s.thick), 0);
+      document.getElementById('stat-conc').innerText = `${(colVol + beamVol + slabVol).toFixed(2)} ลบ.ม.`;
+    }
+
+    function exportCSV() {
+      const sum = {};
+      const add = (cat, tag, size, unit, qty, vol) => {
+        const k = `${cat}|${tag}|${size}`;
+        if (!sum[k]) sum[k] = { cat, tag, size, unit, qty: 0, vol: 0 };
+        sum[k].qty += qty;
+        sum[k].vol += vol;
+      };
+
+      columns.forEach(c => add('เสา', c.tag, `${c.size} ม.`, 'ต้น', 1, parseDim(c.size) * FLOOR_HEIGHT));
+      beams.forEach(b => add('คาน', b.tag, `${b.size} ม.`, 'เมตร', b.length, parseDim(b.size) * b.length));
+      slabs.forEach(s => add('พื้น', s.tag, `หนา ${s.thick} ม.`, 'ตร.ม.', s.w * s.h, s.w * s.h * s.thick));
+
+      const rows = [['หมวดงาน', 'รหัส', 'ขนาด', 'ปริมาณ', 'หน่วย', 'คอนกรีต (ลบ.ม.)']];
+      let total = 0;
+      Object.values(sum).forEach(r => {
+        rows.push([r.cat, r.tag, r.size, r.qty.toFixed(2), r.unit, r.vol.toFixed(3)]);
+        total += r.vol;
+      });
+      rows.push(['รวมทั้งหมด', '', '', '', '', total.toFixed(3)]);
+
+      const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'BOQ_RC_Plan.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // ---------- 3D ----------
+    function project3D(x, y, z, cx, cy) {
+      const dx = x - cx;
+      const dy = y - cy;
+      const rx = dx * Math.cos(rotZ) - dy * Math.sin(rotZ);
+      const ry = dx * Math.sin(rotZ) + dy * Math.cos(rotZ);
+      const k = 42 * zoom3D;
+      return {
+        x: canvas.width / 2 + rx * k,
+        y: canvas.height / 2 + (ry * Math.cos(rotX) - z * Math.sin(rotX)) * k + 40
+      };
+    }
+
+    function depthOf(x, y, z, cx, cy) {
+      const dx = x - cx;
+      const dy = y - cy;
+      const ry = dx * Math.sin(rotZ) + dy * Math.cos(rotZ);
+      return ry * Math.sin(rotX) + z * Math.cos(rotX);
+    }
+
+    function draw3D() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const { xs, ys } = getGridCoords();
+      const cx = xs[xs.length - 1] / 2;
+      const cy = ys[ys.length - 1] / 2;
+
+      // Ground grid & Axis Labels
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+
+      xs.forEach((gx, i) => {
+        const p1 = project3D(gx, 0, 0, cx, cy);
+        const p2 = project3D(gx, ys[ys.length - 1], 0, cx, cy);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        const lbl = project3D(gx, -0.6, 0, cx, cy);
+        ctx.fillText(String.fromCharCode(65 + i), lbl.x, lbl.y);
+      });
+      ys.forEach((gy, j) => {
+        const p1 = project3D(0, gy, 0, cx, cy);
+        const p2 = project3D(xs[xs.length - 1], gy, 0, cx, cy);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        const lbl = project3D(-0.6, gy, 0, cx, cy);
+        ctx.fillText(j + 1, lbl.x, lbl.y);
+      });
+
+      const items = [];
+
+      slabs.forEach(s => {
+        const mx = (xs[s.i] + xs[s.i + 1]) / 2;
+        const my = (ys[s.j] + ys[s.j + 1]) / 2;
+        items.push({
+          d: depthOf(mx, my, FLOOR_HEIGHT, cx, cy) - 0.01,
+          fn: () => {
+            const p1 = project3D(xs[s.i], ys[s.j], FLOOR_HEIGHT, cx, cy);
+            const p2 = project3D(xs[s.i + 1], ys[s.j], FLOOR_HEIGHT, cx, cy);
+            const p3 = project3D(xs[s.i + 1], ys[s.j + 1], FLOOR_HEIGHT, cx, cy);
+            const p4 = project3D(xs[s.i], ys[s.j + 1], FLOOR_HEIGHT, cx, cy);
+            ctx.fillStyle = s.tag === 'S1' ? 'rgba(16, 185, 129, 0.35)' : 'rgba(245, 158, 11, 0.35)';
+            ctx.strokeStyle = s.tag === 'S1' ? '#34d399' : '#fbbf24';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+            ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        });
+      });
+
+      columns.forEach(c => {
+        items.push({
+          d: depthOf(c.gx, c.gy, FLOOR_HEIGHT / 2, cx, cy),
+          fn: () => {
+            const bot = project3D(c.gx, c.gy, 0, cx, cy);
+            const top = project3D(c.gx, c.gy, FLOOR_HEIGHT, cx, cy);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = (c.tag === 'C2' ? 9 : 7) * Math.min(zoom3D, 1.6);
+            ctx.lineCap = 'butt';
+            ctx.beginPath();
+            ctx.moveTo(bot.x, bot.y);
+            ctx.lineTo(top.x, top.y);
+            ctx.stroke();
+          }
+        });
+      });
+
+      beams.forEach(b => {
+        const zLevel = b.tag === 'GB' ? 0.2 : FLOOR_HEIGHT;
+        items.push({
+          d: depthOf((b.start.gx + b.end.gx) / 2, (b.start.gy + b.end.gy) / 2, zLevel, cx, cy) + 0.01,
+          fn: () => {
+            const p1 = project3D(b.start.gx, b.start.gy, zLevel, cx, cy);
+            const p2 = project3D(b.end.gx, b.end.gy, zLevel, cx, cy);
+            ctx.strokeStyle = b.tag === 'GB' ? '#a78bfa' : '#38bdf8';
+            ctx.lineWidth = (b.tag === 'B2' ? 4 : 6) * Math.min(zoom3D, 1.6);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        });
+      });
+
+      items.sort((a, b) => a.d - b.d);
+      items.forEach(it => it.fn());
+    }
+
+    // ---------- 2D ----------
+    function draw() {
+      if (viewMode === '3d') { draw3D(); return; }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const { xs, ys } = getGridCoords();
+      const maxX = xs[xs.length - 1];
+      const maxY = ys[ys.length - 1];
+
+      // 1. Slabs
+      slabs.forEach(s => {
+        const p1 = toCanvas(xs[s.i], ys[s.j]);
+        const p2 = toCanvas(xs[s.i + 1], ys[s.j + 1]);
+        ctx.fillStyle = s.fill;
+        ctx.fillRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
+
+        ctx.fillStyle = s.textCol;
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${s.tag} (${s.w}x${s.h}m)`, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+      });
+
+      // 2. Grid lines & bubbles
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([5, 5]);
+
+      xs.forEach((gx, i) => {
+        const top = toCanvas(gx, 0);
+        const bot = toCanvas(gx, maxY);
+        ctx.beginPath();
+        ctx.moveTo(top.x, top.y - 35);
+        ctx.lineTo(bot.x, bot.y + 25);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(top.x, top.y - 52, 13, 0, Math.PI * 2);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.stroke();
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String.fromCharCode(65 + i), top.x, top.y - 52);
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = '#cbd5e1';
+      });
+
+      ys.forEach((gy, j) => {
+        const left = toCanvas(0, gy);
+        const right = toCanvas(maxX, gy);
+        ctx.beginPath();
+        ctx.moveTo(left.x - 35, left.y);
+        ctx.lineTo(right.x + 25, right.y);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(left.x - 52, left.y, 13, 0, Math.PI * 2);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.stroke();
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(j + 1, left.x - 52, left.y);
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = '#cbd5e1';
+      });
+      ctx.setLineDash([]);
+
+      // 3. Dimensions
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      for (let i = 0; i < gridX.length; i++) {
+        const p1 = toCanvas(xs[i], 0);
+        const p2 = toCanvas(xs[i + 1], 0);
+        ctx.fillText(`${gridX[i].toFixed(2)} ม.`, (p1.x + p2.x) / 2, p1.y - 16);
+      }
+      for (let j = 0; j < gridY.length; j++) {
+        const p1 = toCanvas(0, ys[j]);
+        const p2 = toCanvas(0, ys[j + 1]);
+        ctx.fillText(`${gridY[j].toFixed(2)}`, p1.x - 22, (p1.y + p2.y) / 2);
+      }
+
+      // 4. Beams
+      beams.forEach(b => {
+        const p1 = toCanvas(b.start.gx, b.start.gy);
+        const p2 = toCanvas(b.end.gx, b.end.gy);
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = b.tag === 'B2' ? 4 : 6;
+        if (b.tag === 'GB') ctx.setLineDash([8, 4]);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = b.color;
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${b.tag} (${b.length.toFixed(2)}m)`, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2 - 10);
+      });
+
+      // 5. Columns
+      columns.forEach(c => {
+        const pt = toCanvas(c.gx, c.gy);
+        const sz = c.tag === 'C2' ? 16 : 13;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(pt.x - sz / 2, pt.y - sz / 2, sz, sz);
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(c.tag, pt.x + 12, pt.y - 11);
+      });
+
+      // 6. Hover & active snap
+      if (beamStart) {
+        const pt = toCanvas(beamStart.gx, beamStart.gy);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 11, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (hoverNode) {
+        const pt = toCanvas(hoverNode.gx, hoverNode.gy);
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.35)';
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    loadState();
+    updateStats();
+    draw();
+  </script>
+</body>
+</html>
