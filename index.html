@@ -1,10 +1,9 @@
-
-   <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RC Plan Ultimate - Multi-Story 2D/3D Structural & BOQ</title>
+  <title>RC Plan Ultimate v3.2 - One-Way & Two-Way Slab Engineering</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { user-select: none; -webkit-user-select: none; }
@@ -18,10 +17,10 @@
   <!-- Top Navbar -->
   <header class="bg-slate-900 text-white px-4 py-2 flex flex-wrap items-center justify-between gap-2 shadow z-10">
     <div class="flex items-center gap-3 flex-wrap">
-      <span class="font-bold text-blue-400 text-lg tracking-tight">RC Plan <span class="text-xs bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-2 py-0.5 rounded ml-1">ULTIMATE</span></span>
+      <span class="font-bold text-blue-400 text-lg tracking-tight">RC Plan <span class="text-xs bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-2 py-0.5 rounded ml-1">v3.2</span></span>
       
       <!-- 2D / 3D Switch -->
-      <div class="bg-slate-800 p-0.5 rounded-lg flex text-xs border border-slate-700">
+      <div class="bg-slate-800 p-0.5 rounded-lg flex text-xs ml-2 border border-slate-700">
         <button id="btn-view-2d" onclick="setViewMode('2d')" class="px-3 py-1 rounded-md bg-blue-600 text-white font-medium transition">ผัง 2D</button>
         <button id="btn-view-3d" onclick="setViewMode('3d')" class="px-3 py-1 rounded-md text-slate-300 hover:text-white font-medium transition">โครงสร้าง 3D</button>
       </div>
@@ -30,7 +29,7 @@
       <div class="flex items-center gap-1.5 bg-slate-800 px-2 py-1 rounded-lg border border-slate-700 text-xs">
         <span class="text-slate-400">ชั้น:</span>
         <select id="floorSelect" onchange="changeFloor(this.value)" class="bg-slate-900 text-amber-400 font-bold rounded px-2 py-0.5 border border-slate-600 focus:outline-none">
-          <option value="0">ชั้น 1 (ฐานราก + คานคอดิน)</option>
+          <option value="0">ชั้น 1 (ฐานราก + คานคอดิน + พื้นชั้น 1)</option>
           <option value="1">ชั้น 2 (พื้นชั้น 2 / +3.20ม.)</option>
           <option value="2">หลังคา (อะเส / +6.40ม.)</option>
         </select>
@@ -54,7 +53,7 @@
     <aside class="w-full md:w-72 max-h-[42vh] md:max-h-none bg-white border-b md:border-b-0 md:border-r border-slate-200 p-3 flex flex-col gap-2 shadow-sm overflow-y-auto shrink-0">
       <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">1. เครื่องมือโครงสร้าง</div>
 
-      <!-- Footing (Only Floor 0) -->
+      <!-- Footing -->
       <div id="footing-panel" class="space-y-1">
         <button id="tool-footing" onclick="setTool('footing')" class="tool-btn w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 border border-transparent">
           <div class="flex items-center gap-2">
@@ -64,8 +63,11 @@
           <span class="text-[11px] opacity-75">เฉพาะชั้น 1</span>
         </button>
         <select id="footing-type" class="w-full text-xs border border-slate-200 rounded px-2 py-1 bg-slate-50 text-slate-700">
-          <option value="F1|1.00x1.00x0.30">F1 ฐานแผ่ (1.00x1.00x0.30 ม.)</option>
-          <option value="F2|1.20x1.20x0.35">F2 ฐานแผ่ใหญ่ (1.20x1.20x0.35 ม.)</option>
+          <option value="F1|1.00x1.00x0.30|spread">F1 ฐานแผ่ (1.00x1.00x0.30 ม.)</option>
+          <option value="F2|1.20x1.20x0.35|spread">F2 ฐานแผ่ใหญ่ (1.20x1.20x0.35 ม.)</option>
+          <option value="F1P|0.80x0.80x0.50|pile1">F1P ฐานเข็มเดี่ยว (0.80x0.80x0.50)</option>
+          <option value="F2P|0.80x1.60x0.60|pile2">F2P ฐานเข็มคู่ (0.80x1.60x0.60)</option>
+          <option value="F4P|1.60x1.60x0.70|pile4">F4P ฐานเข็มกลุ่ม 4 ต้น (1.60x1.60)</option>
         </select>
       </div>
 
@@ -111,8 +113,13 @@
           <span class="text-[11px] opacity-75">กลางช่อง</span>
         </button>
         <select id="slab-type" class="w-full text-xs border border-slate-200 rounded px-2 py-1 bg-slate-50 text-slate-700">
-          <option value="S1|0.10|rgba(167,243,208,0.45)|#065f46">S1 พื้นหล่อในที่ หนา 10 ซม.</option>
-          <option value="PS|0.05|rgba(253,230,138,0.50)|#92400e">PS พื้นสำเร็จ+Topping 5 ซม.</option>
+          <option value="S1|0.10|rgba(167,243,208,0.45)|#065f46|auto">S1 พื้นหล่อในที่ 10 ซม. (คำนวณ 1/2-Way อัตโนมัติ)</option>
+          <option value="S1-1W|0.10|rgba(134,239,172,0.50)|#14532d|1way">S1 (1-Way) บังคับพื้นทางเดียว 10 ซม.</option>
+          <option value="S1-2W|0.10|rgba(110,231,183,0.50)|#064e3b|2way">S1 (2-Way) บังคับพื้นสองทาง 10 ซม.</option>
+          <option value="S2|0.12|rgba(52,211,153,0.45)|#064e3b|auto">S2 พื้นหล่อในที่ 12 ซม. (ห้องน้ำ/ระเบียง)</option>
+          <option value="GS|0.10|rgba(147,197,253,0.45)|#1e40af|sog">GS พื้นวางบนดิน (Slab on Ground)</option>
+          <option value="PS|0.05|rgba(253,230,138,0.50)|#92400e|precast">PS พื้นสำเร็จ+Topping 5 ซม. (1-Way)</option>
+          <option value="FS|0.18|rgba(216,180,254,0.45)|#5b21b6|2way">FS พื้นไร้คาน (Flat Slab 18 ซม.)</option>
         </select>
       </div>
 
@@ -170,28 +177,31 @@
 
     const OFFSET_X = 120;
     const OFFSET_Y = 95;
-    const FLOOR_HEIGHTS = [3.2, 3.2, 3.0]; // ชั้น 1=3.2ม, ชั้น 2=3.2ม, หลังคา=3.0ม
+    const FLOOR_HEIGHTS = [3.2, 3.2, 3.0];
     const SNAP_RADIUS = 22;
 
     // อัตราเหล็กเสริมประมาณการ (กก. ต่อ ลบ.ม. คอนกรีต)
+    // พื้น 2-Way เสริมเหล็ก 2 ทิศทาง อัตราเหล็กสูงกว่า 1-Way เล็กน้อย
     const REBAR_RATIO = {
       footing: 85,
       column: 145,
       beam: 135,
-      S1: 95,
-      PS: 35
+      '1way': 90,
+      '2way': 110,
+      'sog': 45,
+      'precast': 35
     };
 
     let viewMode = '2d';
-    let currentFloor = 0; // 0 = ชั้น 1, 1 = ชั้น 2, 2 = หลังคา
+    let currentFloor = 0;
     let gridX = [4.0, 4.0, 3.5];
     let gridY = [3.5, 4.0, 4.0];
 
     let currentTool = 'column';
-    let footings = []; // เฉพาะชั้น 0: { i, j, gx, gy, tag, size }
-    let columns = [];  // { floor, i, j, gx, gy, tag, size }
-    let beams = [];    // { floor, start, end, length, tag, size, color }
-    let slabs = [];    // { floor, i, j, w, h, tag, thick, fill, textCol }
+    let footings = [];
+    let columns = [];
+    let beams = [];
+    let slabs = [];
 
     let historyStack = [];
     let beamStart = null;
@@ -287,12 +297,10 @@
         return;
       }
       pushHistory();
-      // ลบของเดิมในชั้นปัจจุบันก่อน แล้ววางสำเนาจากชั้นล่าง
       columns = columns.filter(c => c.floor !== currentFloor);
       beams = beams.filter(b => b.floor !== currentFloor);
       slabs = slabs.filter(s => s.floor !== currentFloor);
 
-      // ชั้นหลังคา (floor 2) มักไม่มีเสาต่อขึ้นไป แต่คัดลอกคานอะเสได้
       if (currentFloor < 2) {
         prevCols.forEach(c => columns.push({ ...c, floor: currentFloor }));
       }
@@ -303,7 +311,13 @@
         beams.push({ ...b, floor: currentFloor, tag, size, color });
       });
       if (currentFloor < 2) {
-        prevSlabs.forEach(s => slabs.push({ ...s, floor: currentFloor }));
+        prevSlabs.forEach(s => {
+          if (s.tag === 'GS') {
+            slabs.push({ ...s, floor: currentFloor, tag: 'S1', mode: 'auto', thick: 0.10, fill: 'rgba(167,243,208,0.45)', textCol: '#065f46' });
+          } else {
+            slabs.push({ ...s, floor: currentFloor });
+          }
+        });
       }
 
       saveState();
@@ -324,7 +338,7 @@
         canvas.classList.add('mode-3d');
         btn3d.className = 'px-3 py-1 rounded-md bg-blue-600 text-white font-medium transition';
         btn2d.className = 'px-3 py-1 rounded-md text-slate-300 hover:text-white font-medium transition';
-        document.getElementById('status-bar').innerText = 'โหมด 3D: ลากเพื่อหมุน / ล้อเมาส์เพื่อซูม (แสดงครบทุกชั้น)';
+        document.getElementById('status-bar').innerText = 'โหมด 3D: ลากเพื่อหมุน / ล้อเมาส์เพื่อซูม';
       }
       draw();
     }
@@ -439,6 +453,48 @@
       return -1;
     }
 
+    // ---------- Slab Behavior Analysis (One-Way vs Two-Way) ----------
+    function getSlabSupport(s) {
+      const floorBeams = beams.filter(b => b.floor === s.floor);
+      const hasTop = floorBeams.some(b => b.start.j === s.j && b.end.j === s.j && Math.min(b.start.i, b.end.i) <= s.i && Math.max(b.start.i, b.end.i) >= s.i + 1);
+      const hasBot = floorBeams.some(b => b.start.j === s.j + 1 && b.end.j === s.j + 1 && Math.min(b.start.i, b.end.i) <= s.i && Math.max(b.start.i, b.end.i) >= s.i + 1);
+      const hasLeft = floorBeams.some(b => b.start.i === s.i && b.end.i === s.i && Math.min(b.start.j, b.end.j) <= s.j && Math.max(b.start.j, b.end.j) >= s.j + 1);
+      const hasRight = floorBeams.some(b => b.start.i === s.i + 1 && b.end.i === s.i + 1 && Math.min(b.start.j, b.end.j) <= s.j && Math.max(b.start.j, b.end.j) >= s.j + 1);
+      return { hasTop, hasBot, hasLeft, hasRight, count: [hasTop, hasBot, hasLeft, hasRight].filter(Boolean).length };
+    }
+
+    function classifySlab(s) {
+      if (s.mode === 'sog') return { behavior: 'sog', label: 'Slab on Ground', ratio: 0 };
+      if (s.mode === 'precast') {
+        // แผ่นพื้นสำเร็จมักพาดตามด้านสั้น (Span สั้นกว่า)
+        const dir = s.w <= s.h ? 'X' : 'Y';
+        return { behavior: 'precast', label: '1-Way Precast', dir };
+      }
+      const longSide = Math.max(s.w, s.h);
+      const shortSide = Math.min(s.w, s.h);
+      const ratio = longSide / shortSide;
+
+      if (s.mode === '1way') {
+        const dir = s.w <= s.h ? 'X' : 'Y';
+        return { behavior: '1way', label: '1-Way', ratio, dir };
+      }
+      if (s.mode === '2way') {
+        return { behavior: '2way', label: '2-Way', ratio };
+      }
+
+      // โหมด auto: ตรวจทั้งคานรองรับและอัตราส่วน L/S >= 2.0
+      const sup = getSlabSupport(s);
+      if (sup.count === 2) {
+        if (sup.hasTop && sup.hasBot) return { behavior: '1way', label: '1-Way', ratio, dir: 'Y' };
+        if (sup.hasLeft && sup.hasRight) return { behavior: '1way', label: '1-Way', ratio, dir: 'X' };
+      }
+      if (ratio >= 2.0) {
+        const dir = s.w <= s.h ? 'X' : 'Y';
+        return { behavior: '1way', label: '1-Way', ratio, dir };
+      }
+      return { behavior: '2way', label: '2-Way', ratio };
+    }
+
     // Pointer Events
     canvas.addEventListener('pointerdown', (e) => {
       if (viewMode === '3d') {
@@ -482,10 +538,10 @@
 
       if (currentTool === 'footing' && currentFloor === 0 && hoverNode) {
         pushHistory();
-        const [tag, size] = document.getElementById('footing-type').value.split('|');
+        const [tag, size, ftype] = document.getElementById('footing-type').value.split('|');
         const idx = footings.findIndex(f => f.i === hoverNode.i && f.j === hoverNode.j);
         if (idx >= 0) footings.splice(idx, 1);
-        else footings.push({ ...hoverNode, tag, size });
+        else footings.push({ ...hoverNode, tag, size, ftype });
       }
       else if (currentTool === 'column' && hoverNode) {
         pushHistory();
@@ -530,10 +586,10 @@
             const p2 = toCanvas(xs[i + 1], ys[j + 1]);
             if (mx > p1.x && mx < p2.x && my > p1.y && my < p2.y) {
               pushHistory();
-              const [tag, thick, fill, textCol] = document.getElementById('slab-type').value.split('|');
+              const [tag, thick, fill, textCol, mode] = document.getElementById('slab-type').value.split('|');
               const idx = slabs.findIndex(s => s.floor === currentFloor && s.i === i && s.j === j);
               if (idx >= 0) slabs.splice(idx, 1);
-              else slabs.push({ floor: currentFloor, i, j, w: gridX[i], h: gridY[j], tag, thick: parseFloat(thick), fill, textCol });
+              else slabs.push({ floor: currentFloor, i, j, w: gridX[i], h: gridY[j], tag, thick: parseFloat(thick), fill, textCol, mode: mode || 'auto' });
               break outer;
             }
           }
@@ -552,38 +608,40 @@
     function runEngineeringChecks() {
       const warnings = [];
 
-      // 1. เช็กเสาชั้น 1 ไม่มีฐานราก
       const colF0 = columns.filter(c => c.floor === 0);
       const missingFooting = colF0.filter(c => !footings.some(f => f.i === c.i && f.j === c.j));
       if (missingFooting.length > 0) {
         warnings.push(`พบเสาชั้น 1 จำนวน ${missingFooting.length} ต้น ยังไม่มีฐานรากรองรับ`);
       }
 
-      // 2. เช็กเสาลอย (เสาชั้นบนไม่มีเสาชั้นล่างรองรับ)
       const floatingCols = columns.filter(c => c.floor > 0 && !columns.some(below => below.floor === c.floor - 1 && below.i === c.i && below.j === c.j));
       if (floatingCols.length > 0) {
         warnings.push(`พบเสาลอย ${floatingCols.length} ต้น (ไม่มีเสาชั้นล่างรับน้ำหนัก)`);
       }
 
-      // 3. เช็กคานช่วงยาว > 6.00 ม.
       const longBeams = beams.filter(b => b.length > 6.0);
       if (longBeams.length > 0) {
         warnings.push(`พบคานช่วงยาวเกิน 6.00 ม. (${longBeams.length} ตัว) ควรเช็กการแอ่นตัว`);
       }
 
-      // 4. เช็กพื้นไม่มีคานรองรับ
-      let unsupportedSlabs = 0;
+      let missing4SideBeams = 0;
+      let missing2SideBeams = 0;
       slabs.forEach(s => {
-        const floorBeams = beams.filter(b => b.floor === s.floor);
-        // ตรวจว่ามีคานอย่างน้อย 2 ด้านขนานกันรองรับ
-        const hasTop = floorBeams.some(b => b.start.j === s.j && b.end.j === s.j && Math.min(b.start.i, b.end.i) <= s.i && Math.max(b.start.i, b.end.i) >= s.i + 1);
-        const hasBot = floorBeams.some(b => b.start.j === s.j + 1 && b.end.j === s.j + 1 && Math.min(b.start.i, b.end.i) <= s.i && Math.max(b.start.i, b.end.i) >= s.i + 1);
-        const hasLeft = floorBeams.some(b => b.start.i === s.i && b.end.i === s.i && Math.min(b.start.j, b.end.j) <= s.j && Math.max(b.start.j, b.end.j) >= s.j + 1);
-        const hasRight = floorBeams.some(b => b.start.i === s.i + 1 && b.end.i === s.i + 1 && Math.min(b.start.j, b.end.j) <= s.j && Math.max(b.start.j, b.end.j) >= s.j + 1);
-        if (!((hasTop && hasBot) || (hasLeft && hasRight))) unsupportedSlabs++;
+        if (s.mode === 'sog' || s.tag === 'FS') return;
+        const sup = getSlabSupport(s);
+        const cls = classifySlab(s);
+        if (cls.behavior === '2way' && sup.count < 4) {
+          missing4SideBeams++;
+        } else if (cls.behavior !== '2way' && !((sup.hasTop && sup.hasBot) || (sup.hasLeft && sup.hasRight))) {
+          missing2SideBeams++;
+        }
       });
-      if (unsupportedSlabs > 0) {
-        warnings.push(`พบแผ่นพื้น ${unsupportedSlabs} ช่อง ยังไม่มีคานคู่ขนานรองรับ`);
+
+      if (missing4SideBeams > 0) {
+        warnings.push(`พื้น Two-Way จำนวน ${missing4SideBeams} ช่อง มีคานรองรับไม่ครบ 4 ด้าน`);
+      }
+      if (missing2SideBeams > 0) {
+        warnings.push(`พื้น One-Way จำนวน ${missing2SideBeams} ช่อง ยังไม่มีคานคู่ขนานรองรับ`);
       }
 
       const alertEl = document.getElementById('eng-alerts');
@@ -623,8 +681,9 @@
       });
       slabs.forEach(s => {
         const v = s.w * s.h * s.thick;
+        const cls = classifySlab(s);
         totalConc += v;
-        totalRebar += v * (REBAR_RATIO[s.tag] || 80);
+        totalRebar += v * (REBAR_RATIO[cls.behavior] || 95);
       });
 
       document.getElementById('stat-conc').innerText = `${totalConc.toFixed(2)} ลบ.ม.`;
@@ -659,7 +718,8 @@
       });
       slabs.forEach(s => {
         const v = s.w * s.h * s.thick;
-        add(fNames[s.floor], 'พื้น (Slab)', s.tag, `หนา ${s.thick} ม.`, 'ตร.ม.', s.w * s.h, v, v * (REBAR_RATIO[s.tag] || 80));
+        const cls = classifySlab(s);
+        add(fNames[s.floor], `พื้น (${cls.label})`, s.tag, `หนา ${s.thick} ม.`, 'ตร.ม.', s.w * s.h, v, v * (REBAR_RATIO[cls.behavior] || 95));
       });
 
       const rows = [['ชั้น', 'หมวดงาน', 'รหัส', 'ขนาด', 'ปริมาณ', 'หน่วย', 'คอนกรีต (ลบ.ม.)', 'เหล็กเสริมประมาณการ (กก.)']];
@@ -689,6 +749,10 @@
       return z;
     }
 
+    function getSlabZ(f) {
+      return f === 0 ? 0.15 : getFloorBaseZ(f);
+    }
+
     function project3D(x, y, z, cx, cy) {
       const dx = x - cx;
       const dy = y - cy;
@@ -708,13 +772,20 @@
       return ry * Math.sin(rotX) + z * Math.cos(rotX);
     }
 
+    function getSlab3DStyle(tag) {
+      if (tag === 'PS') return { fill: 'rgba(245, 158, 11, 0.35)', stroke: '#fbbf24' };
+      if (tag === 'GS') return { fill: 'rgba(59, 130, 246, 0.35)', stroke: '#60a5fa' };
+      if (tag === 'FS') return { fill: 'rgba(168, 85, 247, 0.35)', stroke: '#c084fc' };
+      if (tag === 'S2') return { fill: 'rgba(5, 150, 105, 0.42)', stroke: '#10b981' };
+      return { fill: 'rgba(16, 185, 129, 0.32)', stroke: '#34d399' };
+    }
+
     function draw3D() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const { xs, ys } = getGridCoords();
       const cx = xs[xs.length - 1] / 2;
       const cy = ys[ys.length - 1] / 2;
 
-      // Ground Grid
       ctx.strokeStyle = '#1e293b';
       ctx.lineWidth = 1;
       ctx.fillStyle = '#64748b';
@@ -738,18 +809,19 @@
 
       const items = [];
 
-      // 3D Footings
       footings.forEach(f => {
         items.push({
           d: depthOf(f.gx, f.gy, -0.15, cx, cy),
           fn: () => {
-            const half = f.tag === 'F2' ? 0.55 : 0.45;
-            const p1 = project3D(f.gx - half, f.gy - half, 0, cx, cy);
-            const p2 = project3D(f.gx + half, f.gy - half, 0, cx, cy);
-            const p3 = project3D(f.gx + half, f.gy + half, 0, cx, cy);
-            const p4 = project3D(f.gx - half, f.gy + half, 0, cx, cy);
-            ctx.fillStyle = 'rgba(245, 158, 11, 0.45)';
-            ctx.strokeStyle = '#f59e0b';
+            const [wStr, dStr] = f.size.split('x').map(Number);
+            const hw = (wStr || 1.0) / 2;
+            const hd = (dStr || 1.0) / 2;
+            const p1 = project3D(f.gx - hw, f.gy - hd, 0, cx, cy);
+            const p2 = project3D(f.gx + hw, f.gy - hd, 0, cx, cy);
+            const p3 = project3D(f.gx + hw, f.gy + hd, 0, cx, cy);
+            const p4 = project3D(f.gx - hw, f.gy + hd, 0, cx, cy);
+            ctx.fillStyle = f.ftype && f.ftype.startsWith('pile') ? 'rgba(234, 88, 12, 0.55)' : 'rgba(245, 158, 11, 0.45)';
+            ctx.strokeStyle = f.ftype && f.ftype.startsWith('pile') ? '#fb923c' : '#f59e0b';
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
@@ -761,20 +833,20 @@
         });
       });
 
-      // 3D Slabs
       slabs.forEach(s => {
-        const zTop = getFloorBaseZ(s.floor + 1);
+        const zTop = getSlabZ(s.floor);
         const mx = (xs[s.i] + xs[s.i + 1]) / 2;
         const my = (ys[s.j] + ys[s.j + 1]) / 2;
         items.push({
           d: depthOf(mx, my, zTop, cx, cy) - 0.01,
           fn: () => {
+            const st = getSlab3DStyle(s.tag);
             const p1 = project3D(xs[s.i], ys[s.j], zTop, cx, cy);
             const p2 = project3D(xs[s.i + 1], ys[s.j], zTop, cx, cy);
             const p3 = project3D(xs[s.i + 1], ys[s.j + 1], zTop, cx, cy);
             const p4 = project3D(xs[s.i], ys[s.j + 1], zTop, cx, cy);
-            ctx.fillStyle = s.tag === 'S1' ? 'rgba(16, 185, 129, 0.32)' : 'rgba(245, 158, 11, 0.32)';
-            ctx.strokeStyle = s.tag === 'S1' ? '#34d399' : '#fbbf24';
+            ctx.fillStyle = st.fill;
+            ctx.strokeStyle = st.stroke;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
@@ -786,7 +858,6 @@
         });
       });
 
-      // 3D Columns
       columns.forEach(c => {
         const zBot = getFloorBaseZ(c.floor);
         const zTop = getFloorBaseZ(c.floor + 1);
@@ -805,7 +876,6 @@
         });
       });
 
-      // 3D Beams
       beams.forEach(b => {
         const zLevel = (b.floor === 0 && b.tag === 'GB') ? 0.15 : getFloorBaseZ(b.floor + 1);
         items.push({
@@ -830,7 +900,73 @@
       items.forEach(it => it.fn());
     }
 
-    // ---------- 2D Plan ----------
+    // ---------- 2D Plan & Engineering Symbols ----------
+    function drawArrow(x1, y1, x2, y2, color) {
+      const head = 6;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      // หัวลูกศรปลายทั้ง 2 ด้าน
+      [[x2, y2, angle], [x1, y1, angle + Math.PI]].forEach(([px, py, ang]) => {
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px - head * Math.cos(ang - Math.PI / 6), py - head * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(px - head * Math.cos(ang + Math.PI / 6), py - head * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+      });
+    }
+
+    function drawSlabSymbols(p1, p2, cls, color) {
+      const cx = (p1.x + p2.x) / 2;
+      const cy = (p1.y + p2.y) / 2;
+      const w = p2.x - p1.x;
+      const h = p2.y - p1.y;
+
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+
+      if (cls.behavior === '2way') {
+        // วาดเส้นกระจายน้ำหนัก 45 องศา (Two-Way Yield Line Envelope)
+        const inset = Math.min(w, h) * 0.35;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        if (w >= h) {
+          const midL = p1.x + inset, midR = p2.x - inset;
+          ctx.moveTo(p1.x, p1.y); ctx.lineTo(midL, cy);
+          ctx.moveTo(p1.x, p2.y); ctx.lineTo(midL, cy);
+          ctx.moveTo(midL, cy); ctx.lineTo(midR, cy);
+          ctx.moveTo(p2.x, p1.y); ctx.lineTo(midR, cy);
+          ctx.moveTo(p2.x, p2.y); ctx.lineTo(midR, cy);
+        } else {
+          const midT = p1.y + inset, midB = p2.y - inset;
+          ctx.moveTo(p1.x, p1.y); ctx.lineTo(cx, midT);
+          ctx.moveTo(p2.x, p1.y); ctx.lineTo(cx, midT);
+          ctx.moveTo(cx, midT); ctx.lineTo(cx, midB);
+          ctx.moveTo(p1.x, p2.y); ctx.lineTo(cx, midB);
+          ctx.moveTo(p2.x, p2.y); ctx.lineTo(cx, midB);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (cls.behavior === '1way' || cls.behavior === 'precast') {
+        // วาดลูกศรทิศทางการถ่ายน้ำหนักลงคาน (One-Way Load Span)
+        if (cls.dir === 'X') {
+          drawArrow(p1.x + 14, cy + 16, p2.x - 14, cy + 16, color);
+        } else {
+          drawArrow(cx + 28, p1.y + 14, cx + 28, p2.y - 14, color);
+        }
+      }
+      ctx.restore();
+    }
+
     function draw() {
       if (viewMode === '3d') { draw3D(); return; }
 
@@ -839,7 +975,7 @@
       const maxX = xs[xs.length - 1];
       const maxY = ys[ys.length - 1];
 
-      // Ghost Reference from Floor Below (แสดงเงาเสาชั้นล่างจางๆ เพื่อกันวางเสาลอย)
+      // Ghost Reference from Floor Below
       if (currentFloor > 0) {
         columns.filter(c => c.floor === currentFloor - 1).forEach(c => {
           const pt = toCanvas(c.gx, c.gy);
@@ -854,14 +990,21 @@
       slabs.filter(s => s.floor === currentFloor).forEach(s => {
         const p1 = toCanvas(xs[s.i], ys[s.j]);
         const p2 = toCanvas(xs[s.i + 1], ys[s.j + 1]);
+        const cls = classifySlab(s);
+
         ctx.fillStyle = s.fill;
         ctx.fillRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
 
+        // วาดสัญลักษณ์วิศวกรรม (One-Way / Two-Way)
+        drawSlabSymbols(p1, p2, cls, s.textCol);
+
         ctx.fillStyle = s.textCol;
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = 'bold 11px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`${s.tag} (${s.w}x${s.h}m)`, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+        ctx.fillText(`${s.tag} [${cls.label}]`, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2 - 7);
+        ctx.font = '10px sans-serif';
+        ctx.fillText(`(${s.w}x${s.h}m)`, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2 + 6);
       });
 
       // 2. Grid Lines & Bubbles
@@ -937,16 +1080,32 @@
       if (currentFloor === 0) {
         footings.forEach(f => {
           const pt = toCanvas(f.gx, f.gy);
-          const sz = f.tag === 'F2' ? 32 : 26;
-          ctx.fillStyle = 'rgba(254, 243, 199, 0.75)';
-          ctx.strokeStyle = '#d97706';
+          const [wStr, dStr] = f.size.split('x').map(Number);
+          const wPx = Math.max(22, (wStr || 1.0) * 26);
+          const hPx = Math.max(22, (dStr || 1.0) * 26);
+
+          ctx.fillStyle = f.ftype && f.ftype.startsWith('pile') ? 'rgba(254, 215, 170, 0.8)' : 'rgba(254, 243, 199, 0.75)';
+          ctx.strokeStyle = f.ftype && f.ftype.startsWith('pile') ? '#ea580c' : '#d97706';
           ctx.lineWidth = 1.5;
-          ctx.fillRect(pt.x - sz / 2, pt.y - sz / 2, sz, sz);
-          ctx.strokeRect(pt.x - sz / 2, pt.y - sz / 2, sz, sz);
+          ctx.fillRect(pt.x - wPx / 2, pt.y - hPx / 2, wPx, hPx);
+          ctx.strokeRect(pt.x - wPx / 2, pt.y - hPx / 2, wPx, hPx);
+
+          ctx.fillStyle = '#c2410c';
+          if (f.ftype === 'pile1') {
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2); ctx.fill();
+          } else if (f.ftype === 'pile2') {
+            ctx.beginPath(); ctx.arc(pt.x, pt.y - hPx * 0.25, 3.5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(pt.x, pt.y + hPx * 0.25, 3.5, 0, Math.PI * 2); ctx.fill();
+          } else if (f.ftype === 'pile4') {
+            [-1, 1].forEach(dx => [-1, 1].forEach(dy => {
+              ctx.beginPath(); ctx.arc(pt.x + dx * wPx * 0.24, pt.y + dy * hPx * 0.24, 3, 0, Math.PI * 2); ctx.fill();
+            }));
+          }
+
           ctx.fillStyle = '#b45309';
           ctx.font = 'bold 9px sans-serif';
           ctx.textAlign = 'right';
-          ctx.fillText(f.tag, pt.x - sz / 2 - 3, pt.y + sz / 2);
+          ctx.fillText(f.tag, pt.x - wPx / 2 - 3, pt.y + hPx / 2);
         });
       }
 
