@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RC Plan Ultimate v3.2 - One-Way & Two-Way Slab Engineering</title>
+  <title>RC Plan Ultimate v3.3 - Custom Beam Dimensions & Multi-Story 3D</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { user-select: none; -webkit-user-select: none; }
@@ -17,7 +17,7 @@
   <!-- Top Navbar -->
   <header class="bg-slate-900 text-white px-4 py-2 flex flex-wrap items-center justify-between gap-2 shadow z-10">
     <div class="flex items-center gap-3 flex-wrap">
-      <span class="font-bold text-blue-400 text-lg tracking-tight">RC Plan <span class="text-xs bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-2 py-0.5 rounded ml-1">v3.2</span></span>
+      <span class="font-bold text-blue-400 text-lg tracking-tight">RC Plan <span class="text-xs bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-2 py-0.5 rounded ml-1">v3.3</span></span>
       
       <!-- 2D / 3D Switch -->
       <div class="bg-slate-800 p-0.5 rounded-lg flex text-xs ml-2 border border-slate-700">
@@ -50,7 +50,7 @@
   <div class="flex flex-col md:flex-row flex-1 overflow-hidden">
 
     <!-- Left Tool Palette -->
-    <aside class="w-full md:w-72 max-h-[42vh] md:max-h-none bg-white border-b md:border-b-0 md:border-r border-slate-200 p-3 flex flex-col gap-2 shadow-sm overflow-y-auto shrink-0">
+    <aside class="w-full md:w-72 max-h-[44vh] md:max-h-none bg-white border-b md:border-b-0 md:border-r border-slate-200 p-3 flex flex-col gap-2 shadow-sm overflow-y-auto shrink-0">
       <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">1. เครื่องมือโครงสร้าง</div>
 
       <!-- Footing -->
@@ -83,24 +83,37 @@
         <select id="col-type" class="w-full text-xs border border-slate-200 rounded px-2 py-1 bg-slate-50 text-slate-700">
           <option value="C1|0.20x0.20">C1 (0.20 x 0.20 ม.)</option>
           <option value="C2|0.25x0.25">C2 (0.25 x 0.25 ม.)</option>
+          <option value="C3|0.30x0.30">C3 (0.30 x 0.30 ม.)</option>
         </select>
       </div>
 
-      <!-- Beam -->
-      <div class="space-y-1">
-        <button id="tool-beam" onclick="setTool('beam')" class="tool-btn w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 border border-transparent">
+      <!-- Beam + Custom Width & Depth -->
+      <div class="space-y-1.5 bg-slate-50/70 p-2 rounded-lg border border-slate-200/80">
+        <button id="tool-beam" onclick="setTool('beam')" class="tool-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 border border-transparent">
           <div class="flex items-center gap-2">
             <span class="w-4 h-1.5 bg-blue-600 inline-block"></span>
             <span>คาน (Beam)</span>
           </div>
           <span class="text-[11px] opacity-75">แตะ 2 จุด</span>
         </button>
-        <select id="beam-type" class="w-full text-xs border border-slate-200 rounded px-2 py-1 bg-slate-50 text-slate-700">
-          <option value="B1|0.20x0.40|#2563eb">B1 คานหลัก (0.20x0.40)</option>
-          <option value="B2|0.15x0.35|#0284c7">B2 คานซอย (0.15x0.35)</option>
-          <option value="GB|0.20x0.50|#7c3aed">GB คานคอดิน (0.20x0.50)</option>
-          <option value="RB|0.15x0.30|#db2777">RB คานอะเส/หลังคา (0.15x0.30)</option>
+        <select id="beam-type" onchange="onBeamPresetChange()" class="w-full text-xs border border-slate-200 rounded px-2 py-1 bg-white text-slate-700">
+          <option value="B1|0.20|0.40|#2563eb">B1 คานหลัก</option>
+          <option value="B2|0.15|0.35|#0284c7">B2 คานซอย</option>
+          <option value="B3|0.25|0.50|#1d4ed8">B3 คานรับช่วงยาว</option>
+          <option value="GB|0.20|0.50|#7c3aed">GB คานคอดิน</option>
+          <option value="RB|0.15|0.30|#db2777">RB คานอะเส/หลังคา</option>
         </select>
+        <!-- ช่องกำหนดความกว้าง x ความลึกของคาน -->
+        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+          <div>
+            <label class="text-slate-500 block">กว้าง b (ม.)</label>
+            <input id="beam-width" type="number" step="0.05" min="0.10" max="1.00" value="0.20" class="w-full border border-slate-300 rounded px-2 py-1 bg-white font-mono text-slate-800" />
+          </div>
+          <div>
+            <label class="text-slate-500 block">ลึก h (ม.)</label>
+            <input id="beam-depth" type="number" step="0.05" min="0.15" max="1.50" value="0.40" class="w-full border border-slate-300 rounded px-2 py-1 bg-white font-mono text-slate-800" />
+          </div>
+        </div>
       </div>
 
       <!-- Slab -->
@@ -114,8 +127,8 @@
         </button>
         <select id="slab-type" class="w-full text-xs border border-slate-200 rounded px-2 py-1 bg-slate-50 text-slate-700">
           <option value="S1|0.10|rgba(167,243,208,0.45)|#065f46|auto">S1 พื้นหล่อในที่ 10 ซม. (คำนวณ 1/2-Way อัตโนมัติ)</option>
-          <option value="S1-1W|0.10|rgba(134,239,172,0.50)|#14532d|1way">S1 (1-Way) บังคับพื้นทางเดียว 10 ซม.</option>
-          <option value="S1-2W|0.10|rgba(110,231,183,0.50)|#064e3b|2way">S1 (2-Way) บังคับพื้นสองทาง 10 ซม.</option>
+          <option value="S1-1W|0.10|rgba(134,239,172,0.50)|#14532d|1way">S1 (1-Way) พื้นทางเดียว 10 ซม.</option>
+          <option value="S1-2W|0.10|rgba(110,231,183,0.50)|#064e3b|2way">S1 (2-Way) พื้นสองทาง 10 ซม.</option>
           <option value="S2|0.12|rgba(52,211,153,0.45)|#064e3b|auto">S2 พื้นหล่อในที่ 12 ซม. (ห้องน้ำ/ระเบียง)</option>
           <option value="GS|0.10|rgba(147,197,253,0.45)|#1e40af|sog">GS พื้นวางบนดิน (Slab on Ground)</option>
           <option value="PS|0.05|rgba(253,230,138,0.50)|#92400e|precast">PS พื้นสำเร็จ+Topping 5 ซม. (1-Way)</option>
@@ -180,8 +193,6 @@
     const FLOOR_HEIGHTS = [3.2, 3.2, 3.0];
     const SNAP_RADIUS = 22;
 
-    // อัตราเหล็กเสริมประมาณการ (กก. ต่อ ลบ.ม. คอนกรีต)
-    // พื้น 2-Way เสริมเหล็ก 2 ทิศทาง อัตราเหล็กสูงกว่า 1-Way เล็กน้อย
     const REBAR_RATIO = {
       footing: 85,
       column: 145,
@@ -213,6 +224,20 @@
     let zoom3D = 0.92;
     let isDragging3D = false;
     let lastMouse = { x: 0, y: 0 };
+
+    function onBeamPresetChange() {
+      const [, w, d] = document.getElementById('beam-type').value.split('|');
+      document.getElementById('beam-width').value = w;
+      document.getElementById('beam-depth').value = d;
+    }
+
+    function getSelectedBeamSpec() {
+      const [tag, defW, defD, color] = document.getElementById('beam-type').value.split('|');
+      const w = Math.max(0.10, parseFloat(document.getElementById('beam-width').value) || parseFloat(defW));
+      const d = Math.max(0.15, parseFloat(document.getElementById('beam-depth').value) || parseFloat(defD));
+      const size = `${w.toFixed(2)}x${d.toFixed(2)}`;
+      return { tag, w, d, size, color };
+    }
 
     function getScale() {
       const totalW = gridX.reduce((a, b) => a + b, 0);
@@ -278,6 +303,15 @@
       } else {
         fPanel.classList.add('opacity-40', 'pointer-events-none');
         if (currentTool === 'footing') setTool('column');
+      }
+      // ตั้งค่าเริ่มต้นหน้าตัดคานตามชั้นที่เลือกให้สะดวกขึ้น
+      const beamSel = document.getElementById('beam-type');
+      if (currentFloor === 1 && beamSel.value.startsWith('GB')) {
+        beamSel.value = 'B1|0.20|0.40|#2563eb';
+        onBeamPresetChange();
+      } else if (currentFloor === 2) {
+        beamSel.value = 'RB|0.15|0.30|#db2777';
+        onBeamPresetChange();
       }
       setTool(currentTool);
     }
@@ -362,7 +396,7 @@
       const msg = {
         footing: `โหมด 2D (${floorNames[currentFloor]}): แตะจุดตัด Grid เพื่อวาง/ลบฐานราก`,
         column: `โหมด 2D (${floorNames[currentFloor]}): แตะจุดตัด Grid เพื่อวาง/ลบเสา`,
-        beam: `โหมด 2D (${floorNames[currentFloor]}): แตะ 2 จุดเพื่อวางคาน (แตะเส้นเดิมซ้ำเพื่อลบ)`,
+        beam: `โหมด 2D (${floorNames[currentFloor]}): แตะ 2 จุดเพื่อวางคาน (กำหนดกว้างxลึกได้ที่แถบซ้าย)`,
         slab: `โหมด 2D (${floorNames[currentFloor]}): แตะกลางช่อง Grid เพื่อวาง/ลบแผ่นพื้น`
       };
       document.getElementById('status-bar').innerText = msg[tool];
@@ -466,7 +500,6 @@
     function classifySlab(s) {
       if (s.mode === 'sog') return { behavior: 'sog', label: 'Slab on Ground', ratio: 0 };
       if (s.mode === 'precast') {
-        // แผ่นพื้นสำเร็จมักพาดตามด้านสั้น (Span สั้นกว่า)
         const dir = s.w <= s.h ? 'X' : 'Y';
         return { behavior: 'precast', label: '1-Way Precast', dir };
       }
@@ -482,7 +515,6 @@
         return { behavior: '2way', label: '2-Way', ratio };
       }
 
-      // โหมด auto: ตรวจทั้งคานรองรับและอัตราส่วน L/S >= 2.0
       const sup = getSlabSupport(s);
       if (sup.count === 2) {
         if (sup.hasTop && sup.hasBot) return { behavior: '1way', label: '1-Way', ratio, dir: 'Y' };
@@ -557,7 +589,7 @@
           } else {
             if (beamStart.i !== hoverNode.i || beamStart.j !== hoverNode.j) {
               pushHistory();
-              const [tag, size, color] = document.getElementById('beam-type').value.split('|');
+              const { tag, size, color } = getSelectedBeamSpec();
               const length = Math.hypot(hoverNode.gx - beamStart.gx, hoverNode.gy - beamStart.gy);
               const dupIdx = beams.findIndex(b => b.floor === currentFloor && (
                 (b.start.i === beamStart.i && b.start.j === beamStart.j && b.end.i === hoverNode.i && b.end.j === hoverNode.j) ||
@@ -622,6 +654,15 @@
       const longBeams = beams.filter(b => b.length > 6.0);
       if (longBeams.length > 0) {
         warnings.push(`พบคานช่วงยาวเกิน 6.00 ม. (${longBeams.length} ตัว) ควรเช็กการแอ่นตัว`);
+      }
+
+      // เช็กความลึกคานขั้นต่ำ (h < L / 14)
+      const shallowBeams = beams.filter(b => {
+        const [, h] = b.size.split('x').map(Number);
+        return h < (b.length / 14);
+      });
+      if (shallowBeams.length > 0) {
+        warnings.push(`พบคาน ${shallowBeams.length} ตัว ความลึกน้อยกว่าเกณฑ์ L/14 (เสี่ยงแอ่นตัว)`);
       }
 
       let missing4SideBeams = 0;
@@ -722,7 +763,7 @@
         add(fNames[s.floor], `พื้น (${cls.label})`, s.tag, `หนา ${s.thick} ม.`, 'ตร.ม.', s.w * s.h, v, v * (REBAR_RATIO[cls.behavior] || 95));
       });
 
-      const rows = [['ชั้น', 'หมวดงาน', 'รหัส', 'ขนาด', 'ปริมาณ', 'หน่วย', 'คอนกรีต (ลบ.ม.)', 'เหล็กเสริมประมาณการ (กก.)']];
+      const rows = [['ชั้น', 'หมวดงาน', 'รหัส', 'ขนาด (กว้างxลึก)', 'ปริมาณ', 'หน่วย', 'คอนกรีต (ลบ.ม.)', 'เหล็กเสริมประมาณการ (กก.)']];
       let totConc = 0, totRebar = 0;
       Object.values(sum).forEach(r => {
         rows.push([r.floorName, r.cat, r.tag, r.size, r.qty.toFixed(2), r.unit, r.vol.toFixed(3), Math.round(r.rebar)]);
@@ -867,7 +908,7 @@
             const bot = project3D(c.gx, c.gy, zBot, cx, cy);
             const top = project3D(c.gx, c.gy, zTop, cx, cy);
             ctx.strokeStyle = c.floor === 0 ? '#cbd5e1' : '#94a3b8';
-            ctx.lineWidth = (c.tag === 'C2' ? 8 : 6) * Math.min(zoom3D, 1.5);
+            ctx.lineWidth = (c.tag === 'C3' ? 9.5 : (c.tag === 'C2' ? 8 : 6)) * Math.min(zoom3D, 1.5);
             ctx.beginPath();
             ctx.moveTo(bot.x, bot.y);
             ctx.lineTo(top.x, top.y);
@@ -878,6 +919,7 @@
 
       beams.forEach(b => {
         const zLevel = (b.floor === 0 && b.tag === 'GB') ? 0.15 : getFloorBaseZ(b.floor + 1);
+        const [, depthM] = b.size.split('x').map(Number);
         items.push({
           d: depthOf((b.start.gx + b.end.gx) / 2, (b.start.gy + b.end.gy) / 2, zLevel, cx, cy) + 0.01,
           fn: () => {
@@ -887,7 +929,9 @@
             if (b.tag === 'GB') col = '#a78bfa';
             if (b.tag === 'RB') col = '#f472b6';
             ctx.strokeStyle = col;
-            ctx.lineWidth = (b.tag === 'B2' || b.tag === 'RB' ? 4 : 5.5) * Math.min(zoom3D, 1.5);
+            // ปรับความหนาเส้นคานใน 3D ตามความลึกหน้าตัดจริง
+            const thickness = Math.max(3.5, (depthM || 0.40) * 14) * Math.min(zoom3D, 1.5);
+            ctx.lineWidth = thickness;
             ctx.beginPath();
             ctx.moveTo(p1.x, p1.y);
             ctx.lineTo(p2.x, p2.y);
@@ -912,7 +956,6 @@
       ctx.lineTo(x2, y2);
       ctx.stroke();
 
-      // หัวลูกศรปลายทั้ง 2 ด้าน
       [[x2, y2, angle], [x1, y1, angle + Math.PI]].forEach(([px, py, ang]) => {
         ctx.beginPath();
         ctx.moveTo(px, py);
@@ -933,7 +976,6 @@
       ctx.globalAlpha = 0.55;
 
       if (cls.behavior === '2way') {
-        // วาดเส้นกระจายน้ำหนัก 45 องศา (Two-Way Yield Line Envelope)
         const inset = Math.min(w, h) * 0.35;
         ctx.strokeStyle = color;
         ctx.lineWidth = 1;
@@ -957,7 +999,6 @@
         ctx.stroke();
         ctx.setLineDash([]);
       } else if (cls.behavior === '1way' || cls.behavior === 'precast') {
-        // วาดลูกศรทิศทางการถ่ายน้ำหนักลงคาน (One-Way Load Span)
         if (cls.dir === 'X') {
           drawArrow(p1.x + 14, cy + 16, p2.x - 14, cy + 16, color);
         } else {
@@ -975,7 +1016,6 @@
       const maxX = xs[xs.length - 1];
       const maxY = ys[ys.length - 1];
 
-      // Ghost Reference from Floor Below
       if (currentFloor > 0) {
         columns.filter(c => c.floor === currentFloor - 1).forEach(c => {
           const pt = toCanvas(c.gx, c.gy);
@@ -986,7 +1026,7 @@
         });
       }
 
-      // 1. Slabs (Current Floor)
+      // 1. Slabs
       slabs.filter(s => s.floor === currentFloor).forEach(s => {
         const p1 = toCanvas(xs[s.i], ys[s.j]);
         const p2 = toCanvas(xs[s.i + 1], ys[s.j + 1]);
@@ -994,8 +1034,6 @@
 
         ctx.fillStyle = s.fill;
         ctx.fillRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
-
-        // วาดสัญลักษณ์วิศวกรรม (One-Way / Two-Way)
         drawSlabSymbols(p1, p2, cls, s.textCol);
 
         ctx.fillStyle = s.textCol;
@@ -1076,7 +1114,7 @@
         ctx.fillText(`${gridY[j].toFixed(2)}`, p1.x - 22, (p1.y + p2.y) / 2);
       }
 
-      // 4. Footings (Only Floor 0)
+      // 4. Footings
       if (currentFloor === 0) {
         footings.forEach(f => {
           const pt = toCanvas(f.gx, f.gy);
@@ -1109,12 +1147,14 @@
         });
       }
 
-      // 5. Beams (Current Floor)
+      // 5. Beams (แสดงรหัส + ขนาดหน้าตัด กว้างxลึก + ความยาว)
       beams.filter(b => b.floor === currentFloor).forEach(b => {
         const p1 = toCanvas(b.start.gx, b.start.gy);
         const p2 = toCanvas(b.end.gx, b.end.gy);
+        const [bw] = b.size.split('x').map(Number);
+
         ctx.strokeStyle = b.color;
-        ctx.lineWidth = (b.tag === 'B2' || b.tag === 'RB') ? 4 : 6;
+        ctx.lineWidth = Math.max(4, (bw || 0.20) * 28);
         if (b.tag === 'GB') ctx.setLineDash([8, 4]);
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
@@ -1123,15 +1163,15 @@
         ctx.setLineDash([]);
 
         ctx.fillStyle = b.color;
-        ctx.font = 'bold 11px sans-serif';
+        ctx.font = 'bold 10px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`${b.tag} (${b.length.toFixed(2)}m)`, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2 - 10);
+        ctx.fillText(`${b.tag} (${b.size})`, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2 - 9);
       });
 
-      // 6. Columns (Current Floor)
+      // 6. Columns
       columns.filter(c => c.floor === currentFloor).forEach(c => {
         const pt = toCanvas(c.gx, c.gy);
-        const sz = c.tag === 'C2' ? 16 : 13;
+        const sz = c.tag === 'C3' ? 18 : (c.tag === 'C2' ? 16 : 13);
         ctx.fillStyle = '#0f172a';
         ctx.fillRect(pt.x - sz / 2, pt.y - sz / 2, sz, sz);
         ctx.font = 'bold 10px sans-serif';
