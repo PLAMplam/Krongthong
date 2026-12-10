@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RC Plan Ultimate v4.0 - Complete 10-Element Structural Hierarchy</title>
+  <title>RC Plan Ultimate v4.1 - Interactive Grid Line & 10-Element Structural Framing</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { user-select: none; -webkit-user-select: none; }
@@ -17,7 +17,7 @@
   <!-- Top Navbar -->
   <header class="bg-slate-900 text-white px-4 py-2 flex flex-wrap items-center justify-between gap-2 shadow z-10">
     <div class="flex items-center gap-3 flex-wrap">
-      <span class="font-bold text-blue-400 text-lg tracking-tight">RC Plan <span class="text-xs bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-2 py-0.5 rounded ml-1">v4.0</span></span>
+      <span class="font-bold text-blue-400 text-lg tracking-tight">RC Plan <span class="text-xs bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-2 py-0.5 rounded ml-1">v4.1</span></span>
       
       <!-- 2D / 3D Switch -->
       <div class="bg-slate-800 p-0.5 rounded-lg flex text-xs ml-2 border border-slate-700">
@@ -51,9 +51,43 @@
   <div class="flex flex-col md:flex-row flex-1 overflow-hidden">
 
     <!-- Left Tool Palette -->
-    <aside class="w-full md:w-72 max-h-[45vh] md:max-h-none bg-white border-b md:border-b-0 md:border-r border-slate-200 p-3 flex flex-col gap-2 shadow-sm overflow-y-auto shrink-0">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">1. เครื่องมือโครงสร้าง</span>
+    <aside class="w-full md:w-80 max-h-[46vh] md:max-h-none bg-white border-b md:border-b-0 md:border-r border-slate-200 p-3 flex flex-col gap-2.5 shadow-sm overflow-y-auto shrink-0">
+      
+      <!-- STEP 1: GRID LINE CONFIGURATION FIRST -->
+      <div class="bg-blue-50/70 border border-blue-200 rounded-lg p-2.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-blue-900 uppercase tracking-wider">1. กำหนดระยะ Grid Line (เมตร)</span>
+          <span id="total-dim-badge" class="text-[11px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded">11.50 x 11.50 ม.</span>
+        </div>
+
+        <!-- แกน X -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-700">แกน X (แนวนอน):</span>
+            <div class="flex gap-1">
+              <button onclick="addGridSpan('x')" class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-0.5 rounded text-[11px] font-medium">+ เพิ่มช่วง</button>
+              <button onclick="removeGridSpan('x')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-0.5 rounded text-[11px] font-medium">- ลบ</button>
+            </div>
+          </div>
+          <div id="gridX-list" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+
+        <!-- แกน Y -->
+        <div class="space-y-1 pt-1 border-t border-blue-200/70">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-700">แกน Y (แนวตั้ง):</span>
+            <div class="flex gap-1">
+              <button onclick="addGridSpan('y')" class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-0.5 rounded text-[11px] font-medium">+ เพิ่มช่วง</button>
+              <button onclick="removeGridSpan('y')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-0.5 rounded text-[11px] font-medium">- ลบ</button>
+            </div>
+          </div>
+          <div id="gridY-list" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- STEP 2: STRUCTURAL TOOLS -->
+      <div class="flex items-center justify-between pt-0.5">
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">2. วางโครงสร้างตามระดับ</span>
         <span id="stage-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">ฐานราก/ตอม่อ</span>
       </div>
 
@@ -75,7 +109,7 @@
         </select>
       </div>
 
-      <!-- Column (Level 0: ตอม่อ, Level 1: เสาชั้น 1, Level 2: เสาชั้น 2) -->
+      <!-- Column -->
       <div id="column-panel" class="space-y-1">
         <button id="tool-column" onclick="setTool('column')" class="tool-btn w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 border border-transparent">
           <div class="flex items-center gap-2">
@@ -92,7 +126,7 @@
         </select>
       </div>
 
-      <!-- Beam (Level 1: คานคอดิน, Level 2: คานชั้น 2, Level 3: คานรับหลังคา) -->
+      <!-- Beam -->
       <div id="beam-panel" class="space-y-1.5 bg-slate-50/70 p-2 rounded-lg border border-slate-200/80 opacity-40 pointer-events-none">
         <button id="tool-beam" onclick="setTool('beam')" class="tool-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 border border-transparent">
           <div class="flex items-center gap-2">
@@ -120,7 +154,7 @@
         </div>
       </div>
 
-      <!-- Slab / Roof (Level 1: พื้นชั้น 1, Level 2: พื้นชั้น 2, Level 3: หลังคา) -->
+      <!-- Slab / Roof -->
       <div id="slab-panel" class="space-y-1 opacity-40 pointer-events-none">
         <button id="tool-slab" onclick="setTool('slab')" class="tool-btn w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 border border-transparent">
           <div class="flex items-center gap-2">
@@ -139,20 +173,6 @@
           <option value="RS|0.12|rgba(244,114,182,0.35)|#9d174d|2way">RS หลังคาดาดฟ้า คสล. 12 ซม.</option>
           <option value="RF|0.00|rgba(251,146,60,0.35)|#9a3412|roof">RF หลังคาเมทัลชีท/กระเบื้อง (โครงเหล็ก)</option>
         </select>
-      </div>
-
-      <hr class="my-1 border-slate-200" />
-
-      <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">2. ระยะ Grid Line (เมตร)</div>
-      <div class="grid grid-cols-2 gap-2 text-xs">
-        <div>
-          <label class="text-slate-600 block mb-0.5">แกน X</label>
-          <input id="gridXInput" type="text" value="4.0, 4.0, 3.5" class="w-full border border-slate-300 rounded px-2 py-1 font-mono" onchange="updateGrid()" />
-        </div>
-        <div>
-          <label class="text-slate-600 block mb-0.5">แกน Y</label>
-          <input id="gridYInput" type="text" value="3.5, 4.0, 4.0" class="w-full border border-slate-300 rounded px-2 py-1 font-mono" onchange="updateGrid()" />
-        </div>
       </div>
 
       <!-- Engineering Alerts Box -->
@@ -184,7 +204,7 @@
     <main class="flex-1 relative bg-slate-200 flex items-center justify-center overflow-auto p-2 md:p-4">
       <canvas id="planCanvas" width="960" height="680" class="shadow-lg rounded border border-slate-300"></canvas>
       <div id="status-bar" class="absolute bottom-4 left-4 bg-slate-900/90 text-white text-xs px-3.5 py-1.5 rounded-full shadow">
-        ระดับฐานราก & ตอม่อ: แตะจุดตัด Grid เพื่อวางฐานราก หรือเลือกเสาตอม่อ
+        กำหนดระยะ Grid Line ด้านซ้ายบน แล้วแตะจุดตัด Grid เพื่อวางฐานรากและเสาตอม่อ
       </div>
     </main>
 
@@ -198,13 +218,8 @@
     const OFFSET_Y = 95;
     const SNAP_RADIUS = 22;
 
-    // ระดับความสูงตามโครงสร้าง 4 ระดับ (เมตร):
-    // Level 0: ฐานราก (-1.50m) + เสาตอม่อ (-1.20m ถึง 0.00m)
-    // Level 1: คานคอดิน + พื้นชั้น 1 (0.00m) + เสาชั้น 1 (0.00m ถึง +3.20m)
-    // Level 2: คานชั้น 2 + พื้นชั้น 2 (+3.20m) + เสาชั้น 2 (+3.20m ถึง +6.40m)
-    // Level 3: คานรับหลังคา + หลังคา (+6.40m)
     const LEVEL_Z = [-1.20, 0.00, 3.20, 6.40];
-    const COL_HEIGHTS = [1.20, 3.20, 3.20]; // [ตอม่อ 1.20m, เสาชั้น 1 3.20m, เสาชั้น 2 3.20m]
+    const COL_HEIGHTS = [1.20, 3.20, 3.20];
 
     const REBAR_RATIO = {
       footing: 85,
@@ -219,15 +234,15 @@
     };
 
     let viewMode = '2d';
-    let currentFloor = 0; // 0=ฐานราก/ตอม่อ, 1=ชั้น1, 2=ชั้น2, 3=หลังคา
+    let currentFloor = 0;
     let gridX = [4.0, 4.0, 3.5];
     let gridY = [3.5, 4.0, 4.0];
 
     let currentTool = 'footing';
-    let footings = []; // ฐานราก (Level 0)
-    let columns = [];  // floor: 0=เสาตอม่อ, 1=เสาชั้น1, 2=เสาชั้น2
-    let beams = [];    // floor: 1=คานคอดิน, 2=คานชั้น2, 3=คานรับหลังคา
-    let slabs = [];    // floor: 1=พื้นชั้น1, 2=พื้นชั้น2, 3=หลังคา
+    let footings = [];
+    let columns = [];
+    let beams = [];
+    let slabs = [];
 
     let historyStack = [];
     let beamStart = null;
@@ -239,6 +254,103 @@
     let zoom3D = 0.85;
     let isDragging3D = false;
     let lastMouse = { x: 0, y: 0 };
+
+    // ---------- Interactive Grid Line Controls ----------
+    function renderGridControls() {
+      const listX = document.getElementById('gridX-list');
+      const listY = document.getElementById('gridY-list');
+
+      listX.innerHTML = gridX.map((val, idx) => {
+        const label = `${String.fromCharCode(65 + idx)}-${String.fromCharCode(66 + idx)}`;
+        return `
+          <div class="bg-white border border-blue-200 rounded px-1.5 py-1">
+            <span class="text-[10px] font-bold text-blue-700 block">${label}</span>
+            <input type="number" step="0.1" min="0.5" max="20" value="${val}"
+              onchange="updateSingleSpan('x', ${idx}, this.value)"
+              class="w-full text-xs font-mono font-semibold text-slate-800 focus:outline-none" />
+          </div>
+        `;
+      }).join('');
+
+      listY.innerHTML = gridY.map((val, idx) => {
+        const label = `${idx + 1}-${idx + 2}`;
+        return `
+          <div class="bg-white border border-blue-200 rounded px-1.5 py-1">
+            <span class="text-[10px] font-bold text-blue-700 block">${label}</span>
+            <input type="number" step="0.1" min="0.5" max="20" value="${val}"
+              onchange="updateSingleSpan('y', ${idx}, this.value)"
+              class="w-full text-xs font-mono font-semibold text-slate-800 focus:outline-none" />
+          </div>
+        `;
+      }).join('');
+
+      const totW = gridX.reduce((a, b) => a + b, 0).toFixed(2);
+      const totH = gridY.reduce((a, b) => a + b, 0).toFixed(2);
+      document.getElementById('total-dim-badge').innerText = `${totW} x ${totH} ม.`;
+    }
+
+    function recalculateGeometryPositions() {
+      const { xs, ys } = getGridCoords();
+      footings.forEach(f => { f.gx = xs[f.i]; f.gy = ys[f.j]; });
+      columns.forEach(c => { c.gx = xs[c.i]; c.gy = ys[c.j]; });
+      beams.forEach(b => {
+        b.start.gx = xs[b.start.i]; b.start.gy = ys[b.start.j];
+        b.end.gx = xs[b.end.i]; b.end.gy = ys[b.end.j];
+        b.length = Math.hypot(b.end.gx - b.start.gx, b.end.gy - b.start.gy);
+      });
+      slabs.forEach(s => {
+        s.w = gridX[s.i];
+        s.h = gridY[s.j];
+      });
+    }
+
+    function updateSingleSpan(axis, idx, rawVal) {
+      const val = parseFloat(rawVal);
+      if (isNaN(val) || val < 0.5) { renderGridControls(); return; }
+      pushHistory();
+      if (axis === 'x') gridX[idx] = val;
+      else gridY[idx] = val;
+      recalculateGeometryPositions();
+      renderGridControls();
+      saveState();
+      updateAll();
+    }
+
+    function addGridSpan(axis) {
+      if (axis === 'x' && gridX.length >= 12) return;
+      if (axis === 'y' && gridY.length >= 12) return;
+      pushHistory();
+      if (axis === 'x') gridX.push(gridX[gridX.length - 1] || 4.0);
+      else gridY.push(gridY[gridY.length - 1] || 4.0);
+      renderGridControls();
+      saveState();
+      updateAll();
+    }
+
+    function removeGridSpan(axis) {
+      if (axis === 'x' && gridX.length <= 1) return;
+      if (axis === 'y' && gridY.length <= 1) return;
+      pushHistory();
+      if (axis === 'x') {
+        gridX.pop();
+        const maxI = gridX.length;
+        footings = footings.filter(f => f.i <= maxI);
+        columns = columns.filter(c => c.i <= maxI);
+        beams = beams.filter(b => b.start.i <= maxI && b.end.i <= maxI);
+        slabs = slabs.filter(s => s.i < maxI);
+      } else {
+        gridY.pop();
+        const maxJ = gridY.length;
+        footings = footings.filter(f => f.j <= maxJ);
+        columns = columns.filter(c => c.j <= maxJ);
+        beams = beams.filter(b => b.start.j <= maxJ && b.end.j <= maxJ);
+        slabs = slabs.filter(s => s.j < maxJ);
+      }
+      beamStart = null;
+      renderGridControls();
+      saveState();
+      updateAll();
+    }
 
     function onBeamPresetChange() {
       const [, w, d] = document.getElementById('beam-type').value.split('|');
@@ -262,11 +374,6 @@
       return Math.min(65, availW / Math.max(totalW, 1), availH / Math.max(totalH, 1));
     }
 
-    function syncGridInputs() {
-      document.getElementById('gridXInput').value = gridX.join(', ');
-      document.getElementById('gridYInput').value = gridY.join(', ');
-    }
-
     function loadState() {
       try {
         const saved = localStorage.getItem('rc_plan_ultimate_v4');
@@ -280,7 +387,7 @@
           slabs = d.slabs || [];
         }
       } catch (e) {}
-      syncGridInputs();
+      renderGridControls();
     }
 
     function saveState() {
@@ -304,7 +411,7 @@
       beams = prev.beams;
       slabs = prev.slabs;
       beamStart = null;
-      syncGridInputs();
+      renderGridControls();
       saveState();
       updateAll();
     }
@@ -329,7 +436,6 @@
       const slabSel = document.getElementById('slab-type');
 
       if (currentFloor === 0) {
-        // ฐานราก & เสาตอม่อ
         badge.innerText = 'ฐานราก & เสาตอม่อ';
         setPanelEnabled('footing-panel', true);
         setPanelEnabled('column-panel', true);
@@ -339,7 +445,6 @@
         colSel.value = 'PC1|0.25x0.25';
         if (currentTool !== 'footing' && currentTool !== 'column') currentTool = 'footing';
       } else if (currentFloor === 1) {
-        // ชั้น 1: คานคอดิน + พื้นชั้น 1 + เสาชั้น 1
         badge.innerText = 'ชั้น 1 (±0.00 ม.)';
         setPanelEnabled('footing-panel', false);
         setPanelEnabled('column-panel', true);
@@ -354,7 +459,6 @@
         onBeamPresetChange();
         if (currentTool === 'footing') currentTool = 'beam';
       } else if (currentFloor === 2) {
-        // ชั้น 2: คานชั้น 2 + พื้นชั้น 2 + เสาชั้น 2
         badge.innerText = 'ชั้น 2 (+3.20 ม.)';
         setPanelEnabled('footing-panel', false);
         setPanelEnabled('column-panel', true);
@@ -369,7 +473,6 @@
         onBeamPresetChange();
         if (currentTool === 'footing') currentTool = 'beam';
       } else if (currentFloor === 3) {
-        // หลังคา: คานรับหลังคา + หลังคา
         badge.innerText = 'หลังคา (+6.40 ม.)';
         setPanelEnabled('footing-panel', false);
         setPanelEnabled('column-panel', false);
@@ -394,13 +497,11 @@
       pushHistory();
 
       if (currentFloor === 1) {
-        // คัดลอกตำแหน่งเสาตอม่อ (Level 0) มาเป็นเสาชั้น 1 (Level 1)
         const pedestals = columns.filter(c => c.floor === 0);
         if (!pedestals.length) { alert('ยังไม่มีเสาตอม่อให้คัดลอกครับ'); return; }
         columns = columns.filter(c => c.floor !== 1);
         pedestals.forEach(c => columns.push({ ...c, floor: 1, tag: 'C1', size: '0.20x0.20' }));
       } else if (currentFloor === 2) {
-        // คัดลอกเสาชั้น 1, คานคอดิน -> คานชั้น 2, พื้นชั้น 1 -> พื้นชั้น 2
         const prevCols = columns.filter(c => c.floor === 1);
         const prevBeams = beams.filter(b => b.floor === 1);
         const prevSlabs = slabs.filter(s => s.floor === 1);
@@ -424,7 +525,6 @@
           }
         });
       } else if (currentFloor === 3) {
-        // คัดลอกคานชั้น 2 -> คานรับหลังคา (RB) และพื้นที่ -> หลังคา (RF)
         const prevBeams = beams.filter(b => b.floor === 2);
         const prevSlabs = slabs.filter(s => s.floor === 2);
         if (!prevBeams.length && !prevSlabs.length) {
@@ -459,7 +559,7 @@
         canvas.classList.add('mode-3d');
         btn3d.className = 'px-3 py-1 rounded-md bg-blue-600 text-white font-medium transition';
         btn2d.className = 'px-3 py-1 rounded-md text-slate-300 hover:text-white font-medium transition';
-        document.getElementById('status-bar').innerText = 'โหมด 3D: ลากเพื่อหมุน / ล้อเมาส์เพื่อซูม (แสดงครบตั้งแต่ฐานราก -> ตอม่อ -> ชั้น 1 -> ชั้น 2 -> หลังคา)';
+        document.getElementById('status-bar').innerText = 'โหมด 3D: ลากเพื่อหมุน / ล้อเมาส์เพื่อซูม';
       }
       draw();
     }
@@ -488,30 +588,6 @@
       };
       document.getElementById('status-bar').innerText = msg[tool];
       draw();
-    }
-
-    function updateGrid() {
-      const parseArr = (str) => str.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v) && v > 0);
-      const newX = parseArr(document.getElementById('gridXInput').value);
-      const newY = parseArr(document.getElementById('gridYInput').value);
-      const nx = newX.length > 0 ? newX : gridX;
-      const ny = newY.length > 0 ? newY : gridY;
-
-      if (nx.join() === gridX.join() && ny.join() === gridY.join()) { syncGridInputs(); return; }
-
-      if ((footings.length || columns.length || beams.length || slabs.length) &&
-          !confirm('การเปลี่ยนระยะ Grid จะล้างผังทั้งหมด (กด ย้อนกลับ เพื่อกู้คืนได้) ต้องการดำเนินการต่อหรือไม่?')) {
-        syncGridInputs();
-        return;
-      }
-
-      pushHistory();
-      gridX = nx; gridY = ny;
-      footings = []; columns = []; beams = []; slabs = [];
-      beamStart = null;
-      syncGridInputs();
-      saveState();
-      updateAll();
     }
 
     function clearAll() {
@@ -574,7 +650,7 @@
       return -1;
     }
 
-    // ---------- Slab Behavior Analysis (One-Way vs Two-Way vs Roof) ----------
+    // ---------- Slab Behavior Analysis ----------
     function getSlabSupport(s) {
       const floorBeams = beams.filter(b => b.floor === s.floor);
       const hasTop = floorBeams.some(b => b.start.j === s.j && b.end.j === s.j && Math.min(b.start.i, b.end.i) <= s.i && Math.max(b.start.i, b.end.i) >= s.i + 1);
@@ -728,28 +804,24 @@
     function runEngineeringChecks() {
       const warnings = [];
 
-      // 1. เสาตอม่อ (floor 0) ต้องมีฐานรากรองรับ
       const pedestals = columns.filter(c => c.floor === 0);
       const missingFooting = pedestals.filter(c => !footings.some(f => f.i === c.i && f.j === c.j));
       if (missingFooting.length > 0) {
         warnings.push(`เสาตอม่อ ${missingFooting.length} ต้น ยังไม่มีฐานรากรองรับ`);
       }
 
-      // 2. เสาชั้น 1 (floor 1) ต้องตั้งบนเสาตอม่อหรือฐานราก
       const colF1 = columns.filter(c => c.floor === 1);
       const floatingF1 = colF1.filter(c => !pedestals.some(p => p.i === c.i && p.j === c.j) && !footings.some(f => f.i === c.i && f.j === c.j));
       if (floatingF1.length > 0) {
         warnings.push(`เสาชั้น 1 จำนวน ${floatingF1.length} ต้น ยังไม่มีเสาตอม่อ/ฐานรากด้านล่าง`);
       }
 
-      // 3. เสาชั้น 2 (floor 2) ต้องตั้งบนเสาชั้น 1
       const colF2 = columns.filter(c => c.floor === 2);
       const floatingF2 = colF2.filter(c => !colF1.some(c1 => c1.i === c.i && c1.j === c.j));
       if (floatingF2.length > 0) {
         warnings.push(`เสาชั้น 2 จำนวน ${floatingF2.length} ต้น ไม่มีเสาชั้น 1 รับน้ำหนัก`);
       }
 
-      // 4. เช็กความลึกคานขั้นต่ำ (h < L / 14)
       const shallowBeams = beams.filter(b => {
         const [, h] = b.size.split('x').map(Number);
         return h < (b.length / 14);
@@ -758,7 +830,6 @@
         warnings.push(`คาน ${shallowBeams.length} ตัว ความลึกน้อยกว่าเกณฑ์ L/14 (เสี่ยงแอ่นตัว)`);
       }
 
-      // 5. เช็กคานรองรับแผ่นพื้น
       let missing4SideBeams = 0;
       let missing2SideBeams = 0;
       slabs.forEach(s => {
@@ -903,7 +974,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    // ---------- 3D Engine (Full 10 Elements) ----------
+    // ---------- 3D Engine ----------
     function project3D(x, y, z, cx, cy) {
       const dx = x - cx;
       const dy = y - cy;
@@ -924,7 +995,7 @@
     }
 
     function getSlab3DStyle(s) {
-      if (s.floor === 3) return { fill: 'rgba(251, 146, 60, 0.38)', stroke: '#fb923c' }; // หลังคา
+      if (s.floor === 3) return { fill: 'rgba(251, 146, 60, 0.38)', stroke: '#fb923c' };
       if (s.tag === 'PS') return { fill: 'rgba(245, 158, 11, 0.35)', stroke: '#fbbf24' };
       if (s.tag === 'GS') return { fill: 'rgba(59, 130, 246, 0.35)', stroke: '#60a5fa' };
       if (s.tag === 'S2') return { fill: 'rgba(5, 150, 105, 0.42)', stroke: '#10b981' };
@@ -937,7 +1008,6 @@
       const cx = xs[xs.length - 1] / 2;
       const cy = ys[ys.length - 1] / 2;
 
-      // Grid Reference at Ground Level (Z = 0)
       ctx.strokeStyle = '#1e293b';
       ctx.lineWidth = 1;
       ctx.fillStyle = '#64748b';
@@ -961,7 +1031,6 @@
 
       const items = [];
 
-      // 1. ฐานราก (Footing at Z = -1.20m)
       footings.forEach(f => {
         const zF = LEVEL_Z[0];
         items.push({
@@ -987,7 +1056,6 @@
         });
       });
 
-      // 2, 5, 8. เสาตอม่อ (floor 0), เสาชั้น 1 (floor 1), เสาชั้น 2 (floor 2)
       columns.forEach(c => {
         const zBot = LEVEL_Z[c.floor];
         const zTop = LEVEL_Z[c.floor + 1];
@@ -996,7 +1064,6 @@
           fn: () => {
             const bot = project3D(c.gx, c.gy, zBot, cx, cy);
             const top = project3D(c.gx, c.gy, zTop, cx, cy);
-            // ตอม่อสีส้มอมน้ำตาล, เสาชั้น 1 สีขาวเทา, เสาชั้น 2 สีฟ้าอ่อน
             ctx.strokeStyle = c.floor === 0 ? '#d97706' : (c.floor === 1 ? '#e2e8f0' : '#94a3b8');
             ctx.lineWidth = (c.floor === 0 ? 8.5 : (c.tag === 'C3' ? 9 : (c.tag === 'C2' ? 7.5 : 6))) * Math.min(zoom3D, 1.5);
             ctx.beginPath();
@@ -1007,7 +1074,6 @@
         });
       });
 
-      // 3, 6, 9. คานคอดิน (floor 1: Z=0), คานชั้น 2 (floor 2: Z=3.20), คานรับหลังคา (floor 3: Z=6.40)
       beams.forEach(b => {
         const zLevel = LEVEL_Z[b.floor];
         const [, depthM] = b.size.split('x').map(Number);
@@ -1016,9 +1082,9 @@
           fn: () => {
             const p1 = project3D(b.start.gx, b.start.gy, zLevel, cx, cy);
             const p2 = project3D(b.end.gx, b.end.gy, zLevel, cx, cy);
-            let col = '#38bdf8'; // คานชั้น 2
-            if (b.floor === 1) col = '#a78bfa'; // คานคอดิน
-            if (b.floor === 3) col = '#f472b6'; // คานรับหลังคา
+            let col = '#38bdf8';
+            if (b.floor === 1) col = '#a78bfa';
+            if (b.floor === 3) col = '#f472b6';
             ctx.strokeStyle = col;
             ctx.lineWidth = Math.max(3.5, (depthM || 0.40) * 14) * Math.min(zoom3D, 1.5);
             ctx.beginPath();
@@ -1029,7 +1095,6 @@
         });
       });
 
-      // 4, 7, 10. พื้นชั้น 1 (floor 1: Z=0), พื้นชั้น 2 (floor 2: Z=3.20), หลังคา (floor 3: Z=6.40)
       slabs.forEach(s => {
         const zTop = LEVEL_Z[s.floor];
         const mx = (xs[s.i] + xs[s.i + 1]) / 2;
@@ -1120,7 +1185,6 @@
           drawArrow(cx + 28, p1.y + 14, cx + 28, p2.y - 14, color);
         }
       } else if (cls.behavior === 'roof') {
-        // เส้นแนวลาดหลังคา
         ctx.strokeStyle = color;
         ctx.lineWidth = 1;
         ctx.setLineDash([6, 4]);
@@ -1143,7 +1207,6 @@
       const maxX = xs[xs.length - 1];
       const maxY = ys[ys.length - 1];
 
-      // เส้นประอ้างอิงตำแหน่งเสาจากระดับล่าง
       if (currentFloor > 0) {
         const refCols = columns.filter(c => c.floor === (currentFloor === 3 ? 2 : currentFloor - 1));
         refCols.forEach(c => {
@@ -1155,7 +1218,7 @@
         });
       }
 
-      // 1. Slabs / Roof (Level 1, 2, 3)
+      // 1. Slabs / Roof
       slabs.filter(s => s.floor === currentFloor).forEach(s => {
         const p1 = toCanvas(xs[s.i], ys[s.j]);
         const p2 = toCanvas(xs[s.i + 1], ys[s.j + 1]);
@@ -1243,7 +1306,7 @@
         ctx.fillText(`${gridY[j].toFixed(2)}`, p1.x - 22, (p1.y + p2.y) / 2);
       }
 
-      // 4. Footings (Level 0)
+      // 4. Footings
       if (currentFloor === 0) {
         footings.forEach(f => {
           const pt = toCanvas(f.gx, f.gy);
@@ -1276,7 +1339,7 @@
         });
       }
 
-      // 5. Beams (Level 1, 2, 3)
+      // 5. Beams
       beams.filter(b => b.floor === currentFloor).forEach(b => {
         const p1 = toCanvas(b.start.gx, b.start.gy);
         const p2 = toCanvas(b.end.gx, b.end.gy);
@@ -1297,7 +1360,7 @@
         ctx.fillText(`${b.tag} (${b.size})`, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2 - 9);
       });
 
-      // 6. Columns (Level 0: ตอม่อ, Level 1: เสาชั้น 1, Level 2: เสาชั้น 2)
+      // 6. Columns
       columns.filter(c => c.floor === currentFloor).forEach(c => {
         const pt = toCanvas(c.gx, c.gy);
         const sz = c.floor === 0 ? 15 : (c.tag === 'C3' ? 18 : (c.tag === 'C2' ? 16 : 13));
