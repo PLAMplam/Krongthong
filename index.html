@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RC Plan Ultimate v4.1 - Interactive Grid Line & 10-Element Structural Framing</title>
+  <title>RC Plan Ultimate v4.2 - I-Pile Foundation & 11-Element Structural Framing</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { user-select: none; -webkit-user-select: none; }
@@ -17,7 +17,7 @@
   <!-- Top Navbar -->
   <header class="bg-slate-900 text-white px-4 py-2 flex flex-wrap items-center justify-between gap-2 shadow z-10">
     <div class="flex items-center gap-3 flex-wrap">
-      <span class="font-bold text-blue-400 text-lg tracking-tight">RC Plan <span class="text-xs bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-2 py-0.5 rounded ml-1">v4.1</span></span>
+      <span class="font-bold text-blue-400 text-lg tracking-tight">RC Plan <span class="text-xs bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-2 py-0.5 rounded ml-1">v4.2</span></span>
       
       <!-- 2D / 3D Switch -->
       <div class="bg-slate-800 p-0.5 rounded-lg flex text-xs ml-2 border border-slate-700">
@@ -29,7 +29,7 @@
       <div class="flex items-center gap-1.5 bg-slate-800 px-2 py-1 rounded-lg border border-slate-700 text-xs">
         <span class="text-slate-400">ระดับผัง:</span>
         <select id="floorSelect" onchange="changeFloor(this.value)" class="bg-slate-900 text-amber-400 font-bold rounded px-2 py-0.5 border border-slate-600 focus:outline-none">
-          <option value="0">1. ฐานราก & เสาตอม่อ (-1.50 ถึง ±0.00ม.)</option>
+          <option value="0">1. เสาเข็ม + ฐานราก + เสาตอม่อ (-1.50 ถึง ±0.00ม.)</option>
           <option value="1">2. ชั้น 1: คานคอดิน + พื้นชั้น 1 + เสาชั้น 1 (±0.00ม.)</option>
           <option value="2">3. ชั้น 2: คานชั้น 2 + พื้นชั้น 2 + เสาชั้น 2 (+3.20ม.)</option>
           <option value="3">4. หลังคา: คานรับหลังคา + หลังคา (+6.40ม.)</option>
@@ -51,16 +51,15 @@
   <div class="flex flex-col md:flex-row flex-1 overflow-hidden">
 
     <!-- Left Tool Palette -->
-    <aside class="w-full md:w-80 max-h-[46vh] md:max-h-none bg-white border-b md:border-b-0 md:border-r border-slate-200 p-3 flex flex-col gap-2.5 shadow-sm overflow-y-auto shrink-0">
+    <aside class="w-full md:w-80 max-h-[48vh] md:max-h-none bg-white border-b md:border-b-0 md:border-r border-slate-200 p-3 flex flex-col gap-2.5 shadow-sm overflow-y-auto shrink-0">
       
-      <!-- STEP 1: GRID LINE CONFIGURATION FIRST -->
+      <!-- STEP 1: GRID LINE CONFIGURATION -->
       <div class="bg-blue-50/70 border border-blue-200 rounded-lg p-2.5 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-blue-900 uppercase tracking-wider">1. กำหนดระยะ Grid Line (เมตร)</span>
           <span id="total-dim-badge" class="text-[11px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded">11.50 x 11.50 ม.</span>
         </div>
 
-        <!-- แกน X -->
         <div class="space-y-1">
           <div class="flex items-center justify-between text-xs">
             <span class="font-semibold text-slate-700">แกน X (แนวนอน):</span>
@@ -72,7 +71,6 @@
           <div id="gridX-list" class="grid grid-cols-3 gap-1.5"></div>
         </div>
 
-        <!-- แกน Y -->
         <div class="space-y-1 pt-1 border-t border-blue-200/70">
           <div class="flex items-center justify-between text-xs">
             <span class="font-semibold text-slate-700">แกน Y (แนวตั้ง):</span>
@@ -88,25 +86,60 @@
       <!-- STEP 2: STRUCTURAL TOOLS -->
       <div class="flex items-center justify-between pt-0.5">
         <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">2. วางโครงสร้างตามระดับ</span>
-        <span id="stage-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">ฐานราก/ตอม่อ</span>
+        <span id="stage-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">เสาเข็ม/ฐานราก</span>
       </div>
 
-      <!-- Footing (Only Level 0) -->
-      <div id="footing-panel" class="space-y-1">
-        <button id="tool-footing" onclick="setTool('footing')" class="tool-btn w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-50 text-blue-700 border border-blue-200">
+      <!-- Footing & I-Pile (Only Level 0) -->
+      <div id="footing-panel" class="space-y-1.5 bg-amber-50/50 p-2 rounded-lg border border-amber-200/80">
+        <button id="tool-footing" onclick="setTool('footing')" class="tool-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm font-medium bg-blue-50 text-blue-700 border border-blue-200">
           <div class="flex items-center gap-2">
             <span class="w-3.5 h-3.5 border-2 border-amber-600 bg-amber-100 inline-block"></span>
-            <span>ฐานราก (Footing)</span>
+            <span>เสาเข็ม + ฐานราก</span>
           </div>
           <span class="text-[11px] opacity-75">จุดตัด</span>
         </button>
-        <select id="footing-type" class="w-full text-xs border border-slate-200 rounded px-2 py-1 bg-slate-50 text-slate-700">
-          <option value="F1|1.00x1.00x0.30|spread">F1 ฐานแผ่ (1.00x1.00x0.30 ม.)</option>
-          <option value="F2|1.20x1.20x0.35|spread">F2 ฐานแผ่ใหญ่ (1.20x1.20x0.35 ม.)</option>
-          <option value="F1P|0.80x0.80x0.50|pile1">F1P ฐานเข็มเดี่ยว (0.80x0.80x0.50)</option>
-          <option value="F2P|0.80x1.60x0.60|pile2">F2P ฐานเข็มคู่ (0.80x1.60x0.60)</option>
-          <option value="F4P|1.60x1.60x0.70|pile4">F4P ฐานเข็มกลุ่ม 4 ต้น (1.60x1.60)</option>
-        </select>
+
+        <!-- Footing Type -->
+        <div>
+          <label class="text-[10px] font-bold text-slate-500 block mb-0.5">ชนิดฐานราก (Footing / Pile Cap):</label>
+          <select id="footing-type" onchange="onFootingPresetChange()" class="w-full text-xs border border-slate-200 rounded px-2 py-1 bg-white text-slate-700">
+            <option value="F1P|0.80x0.80x0.50|pile1">F1P ฐานเข็มเดี่ยว (0.80x0.80x0.50)</option>
+            <option value="F2P|0.80x1.60x0.60|pile2">F2P ฐานเข็มคู่ (0.80x1.60x0.60)</option>
+            <option value="F3P|1.40x1.40x0.65|pile3">F3P ฐานเข็มกลุ่ม 3 ต้น (1.40x1.40)</option>
+            <option value="F4P|1.60x1.60x0.70|pile4">F4P ฐานเข็มกลุ่ม 4 ต้น (1.60x1.60)</option>
+            <option value="F1|1.00x1.00x0.30|spread">F1 ฐานแผ่ไม่ใช้เข็ม (1.00x1.00x0.30)</option>
+            <option value="F2|1.20x1.20x0.35|spread">F2 ฐานแผ่ใหญ่ไม่ใช้เข็ม (1.20x1.20x0.35)</option>
+          </select>
+        </div>
+
+        <!-- I-Pile Spec & Count -->
+        <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+          <div class="col-span-2">
+            <label class="text-[10px] font-bold text-orange-800 block mb-0.5">เสาเข็มรูปตัวไอ (I-Pile):</label>
+            <select id="pile-spec" class="w-full text-[11px] border border-orange-200 rounded px-1.5 py-1 bg-white text-slate-800">
+              <option value="I-13x13x8ม.|0.13|8|2.5|33">I-13x13 ยาว 8ม. (2.5 ตัน)</option>
+              <option value="I-15x15x10ม.|0.15|10|3.5|33">I-15x15 ยาว 10ม. (3.5 ตัน)</option>
+              <option value="I-18x18x14ม.|0.18|14|8.0|44">I-18x18 ยาว 14ม. (7-9 ตัน)</option>
+              <option value="I-20x20x16ม.|0.20|16|14.0|61">I-20x20 ยาว 16ม. (13-15 ตัน)</option>
+              <option value="I-22x22x21ม.|0.22|21|27.5|81" selected>I-22x22 ยาว 21ม. (25-30 ตัน)</option>
+              <option value="I-24x24x21ม.|0.24|21|32.5|96">I-24x24 ยาว 21ม. (30-35 ตัน)</option>
+              <option value="I-26x26x21ม.|0.26|21|32.5|109">I-26x26 ยาว 21ม. (30-35 ตัน)</option>
+              <option value="I-30x30x21ม.|0.30|21|42.5|144">I-30x30 ยาว 21ม. (40-45 ตัน)</option>
+              <option value="I-35x35x21ม.|0.35|21|47.5|188">I-35x35 ยาว 21ม. (45-50 ตัน)</option>
+              <option value="I-40x40x21ม.|0.40|21|52.5|298">I-40x40 ยาว 21ม. (50-55 ตัน)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-orange-800 block mb-0.5">จำนวน/ฐาน:</label>
+            <select id="pile-count" class="w-full text-[11px] border border-orange-200 rounded px-1.5 py-1 bg-white font-bold text-orange-900">
+              <option value="1" selected>1 ต้น</option>
+              <option value="2">2 ต้น</option>
+              <option value="3">3 ต้น</option>
+              <option value="4">4 ต้น</option>
+              <option value="0">0 (ฐานแผ่)</option>
+            </select>
+          </div>
+        </div>
       </div>
 
       <!-- Column -->
@@ -187,6 +220,8 @@
           <span>สรุป BOQ รวมทุกส่วน</span>
           <span class="text-[10px] text-slate-400 font-normal">Auto-Save</span>
         </div>
+        <div class="flex justify-between text-orange-300"><span>เสาเข็ม (I-Pile):</span> <span id="stat-pile" class="font-bold">0 ต้น (0 ม.)</span></div>
+        <div class="flex justify-between"><span>กำลังรับน้ำหนักเข็มรวม:</span> <span id="stat-pile-cap" class="font-bold text-white">0 ตัน</span></div>
         <div class="flex justify-between"><span>ฐานราก / ตอม่อ:</span> <span id="stat-sub" class="font-bold text-white">0 ฐาน / 0 ต้น</span></div>
         <div class="flex justify-between"><span>เสาชั้น 1 / ชั้น 2:</span> <span id="stat-col" class="font-bold text-white">0 / 0 ต้น</span></div>
         <div class="flex justify-between"><span>ความยาวคานรวม:</span> <span id="stat-beam" class="font-bold text-white">0.00 ม.</span></div>
@@ -204,7 +239,7 @@
     <main class="flex-1 relative bg-slate-200 flex items-center justify-center overflow-auto p-2 md:p-4">
       <canvas id="planCanvas" width="960" height="680" class="shadow-lg rounded border border-slate-300"></canvas>
       <div id="status-bar" class="absolute bottom-4 left-4 bg-slate-900/90 text-white text-xs px-3.5 py-1.5 rounded-full shadow">
-        กำหนดระยะ Grid Line ด้านซ้ายบน แล้วแตะจุดตัด Grid เพื่อวางฐานรากและเสาตอม่อ
+        เลือกขนาดเสาเข็มตัวไอ (I-Pile) และฐานรากด้านซ้าย แล้วแตะจุดตัด Grid เพื่อวางโครงสร้างฐานราก
       </div>
     </main>
 
@@ -239,7 +274,7 @@
     let gridY = [3.5, 4.0, 4.0];
 
     let currentTool = 'footing';
-    let footings = [];
+    let footings = []; // เก็บข้อมูลฐานราก + เสาเข็ม { i, j, gx, gy, tag, size, ftype, pileCount, pileSpec, pileSize, pileLen, pileCap, pileWeight }
     let columns = [];
     let beams = [];
     let slabs = [];
@@ -254,6 +289,16 @@
     let zoom3D = 0.85;
     let isDragging3D = false;
     let lastMouse = { x: 0, y: 0 };
+
+    function onFootingPresetChange() {
+      const [, , ftype] = document.getElementById('footing-type').value.split('|');
+      const countSel = document.getElementById('pile-count');
+      if (ftype === 'spread') countSel.value = '0';
+      else if (ftype === 'pile1') countSel.value = '1';
+      else if (ftype === 'pile2') countSel.value = '2';
+      else if (ftype === 'pile3') countSel.value = '3';
+      else if (ftype === 'pile4') countSel.value = '4';
+    }
 
     // ---------- Interactive Grid Line Controls ----------
     function renderGridControls() {
@@ -436,7 +481,7 @@
       const slabSel = document.getElementById('slab-type');
 
       if (currentFloor === 0) {
-        badge.innerText = 'ฐานราก & เสาตอม่อ';
+        badge.innerText = 'เสาเข็ม/ฐานราก';
         setPanelEnabled('footing-panel', true);
         setPanelEnabled('column-panel', true);
         setPanelEnabled('beam-panel', false);
@@ -491,7 +536,7 @@
 
     function copyFromBelow() {
       if (currentFloor === 0) {
-        alert('คุณอยู่ที่ระดับฐานราก & เสาตอม่อ (ล่างสุด) แล้วครับ');
+        alert('คุณอยู่ที่ระดับเสาเข็ม & ฐานราก (ล่างสุด) แล้วครับ');
         return;
       }
       pushHistory();
@@ -559,7 +604,7 @@
         canvas.classList.add('mode-3d');
         btn3d.className = 'px-3 py-1 rounded-md bg-blue-600 text-white font-medium transition';
         btn2d.className = 'px-3 py-1 rounded-md text-slate-300 hover:text-white font-medium transition';
-        document.getElementById('status-bar').innerText = 'โหมด 3D: ลากเพื่อหมุน / ล้อเมาส์เพื่อซูม';
+        document.getElementById('status-bar').innerText = 'โหมด 3D: ลากเพื่อหมุน / ล้อเมาส์เพื่อซูม (แสดงเสาเข็มใต้ฐานรากครบทุกต้น)';
       }
       draw();
     }
@@ -579,9 +624,9 @@
         activeBtn.classList.remove('text-slate-700', 'border-transparent');
       }
 
-      const stageNames = ['1. ฐานราก & เสาตอม่อ', '2. ชั้น 1 (คานคอดิน/พื้น/เสาชั้น 1)', '3. ชั้น 2 (คาน/พื้น/เสาชั้น 2)', '4. หลังคา (คานรับหลังคา/หลังคา)'];
+      const stageNames = ['1. เสาเข็ม & ฐานราก & ตอม่อ', '2. ชั้น 1 (คานคอดิน/พื้น/เสาชั้น 1)', '3. ชั้น 2 (คาน/พื้น/เสาชั้น 2)', '4. หลังคา (คานรับหลังคา/หลังคา)'];
       const msg = {
-        footing: `${stageNames[currentFloor]}: แตะจุดตัด Grid เพื่อวาง/ลบฐานราก`,
+        footing: `${stageNames[currentFloor]}: แตะจุดตัด Grid เพื่อวาง/ลบเสาเข็มพร้อมฐานราก`,
         column: `${stageNames[currentFloor]}: แตะจุดตัด Grid เพื่อวาง/ลบ${currentFloor === 0 ? 'เสาตอม่อ' : 'เสา'}`,
         beam: `${stageNames[currentFloor]}: แตะ 2 จุดเพื่อวางคาน (กำหนดกว้างxลึกได้ที่แถบซ้าย)`,
         slab: `${stageNames[currentFloor]}: แตะกลางช่อง Grid เพื่อวาง/ลบ${currentFloor === 3 ? 'หลังคา' : 'แผ่นพื้น'}`
@@ -735,9 +780,26 @@
       if (currentTool === 'footing' && currentFloor === 0 && hoverNode) {
         pushHistory();
         const [tag, size, ftype] = document.getElementById('footing-type').value.split('|');
+        const [pileSpec, pileSize, pileLen, pileCap, pileWeight] = document.getElementById('pile-spec').value.split('|');
+        const pileCount = parseInt(document.getElementById('pile-count').value, 10) || 0;
+
         const idx = footings.findIndex(f => f.i === hoverNode.i && f.j === hoverNode.j);
-        if (idx >= 0) footings.splice(idx, 1);
-        else footings.push({ ...hoverNode, tag, size, ftype });
+        if (idx >= 0) {
+          footings.splice(idx, 1);
+        } else {
+          footings.push({
+            ...hoverNode,
+            tag,
+            size,
+            ftype,
+            pileCount,
+            pileSpec: pileCount > 0 ? pileSpec : '-',
+            pileSize: parseFloat(pileSize),
+            pileLen: parseFloat(pileLen),
+            pileCap: parseFloat(pileCap),
+            pileWeight: parseFloat(pileWeight)
+          });
+        }
       }
       else if (currentTool === 'column' && currentFloor <= 2 && hoverNode) {
         pushHistory();
@@ -801,8 +863,26 @@
       return p.reduce((a, b) => a * b, 1);
     }
 
+    function getPileCount(f) {
+      if (typeof f.pileCount === 'number') return f.pileCount;
+      if (f.ftype === 'pile1') return 1;
+      if (f.ftype === 'pile2') return 2;
+      if (f.ftype === 'pile3') return 3;
+      if (f.ftype === 'pile4') return 4;
+      return 0;
+    }
+
     function runEngineeringChecks() {
       const warnings = [];
+
+      // เช็กความสอดคล้องฐานรากกับจำนวนเข็ม
+      const mismatchPiles = footings.filter(f => {
+        const cnt = getPileCount(f);
+        return (f.ftype && f.ftype.startsWith('pile') && cnt === 0) || (f.ftype === 'spread' && cnt > 0);
+      });
+      if (mismatchPiles.length > 0) {
+        warnings.push(`ฐานราก ${mismatchPiles.length} จุด ชนิดฐานรากไม่สอดคล้องกับจำนวนเสาเข็ม`);
+      }
 
       const pedestals = columns.filter(c => c.floor === 0);
       const missingFooting = pedestals.filter(c => !footings.some(f => f.i === c.i && f.j === c.j));
@@ -846,7 +926,7 @@
       const alertEl = document.getElementById('eng-alerts');
       if (warnings.length === 0) {
         alertEl.className = 'text-emerald-700 font-medium';
-        alertEl.innerHTML = '✓ โครงสร้างปกติ ถ่ายแรงลงฐานรากครบถ้วน';
+        alertEl.innerHTML = '✓ โครงสร้างปกติ ถ่ายแรงลงเสาเข็มครบถ้วน';
       } else {
         alertEl.className = 'text-rose-700 font-medium space-y-0.5';
         alertEl.innerHTML = warnings.map(w => `<div>⚠️ ${w}</div>`).join('');
@@ -854,6 +934,22 @@
     }
 
     function updateAll() {
+      let totalPiles = 0;
+      let totalPileLen = 0;
+      let totalPileCap = 0;
+
+      footings.forEach(f => {
+        const cnt = getPileCount(f);
+        const len = f.pileLen || 21;
+        const cap = f.pileCap || 27.5;
+        totalPiles += cnt;
+        totalPileLen += cnt * len;
+        totalPileCap += cnt * cap;
+      });
+
+      document.getElementById('stat-pile').innerText = `${totalPiles} ต้น (${totalPileLen} ม.)`;
+      document.getElementById('stat-pile-cap').innerText = `${totalPileCap.toFixed(1)} ตัน`;
+
       const pedCount = columns.filter(c => c.floor === 0).length;
       const c1Count = columns.filter(c => c.floor === 1).length;
       const c2Count = columns.filter(c => c.floor === 2).length;
@@ -911,8 +1007,14 @@
       };
 
       footings.forEach(f => {
+        const cnt = getPileCount(f);
+        if (cnt > 0) {
+          const spec = f.pileSpec || 'I-22x22x21ม.';
+          const len = f.pileLen || 21;
+          add(0, '0. เสาเข็ม', 'เสาเข็มอัดแรงตัวไอ (I-Pile)', spec, `ยาว ${len} ม./ต้น`, 'ต้น', cnt, 0, 0);
+        }
         const v = parseVol3(f.size);
-        add(1, '1. ฐานราก', 'ฐานราก (Footing)', f.tag, `${f.size} ม.`, 'ฐาน', 1, v, v * REBAR_RATIO.footing);
+        add(1, '1. ฐานราก', 'ฐานราก (Footing / Pile Cap)', f.tag, `${f.size} ม.`, 'ฐาน', 1, v, v * REBAR_RATIO.footing);
       });
       columns.filter(c => c.floor === 0).forEach(c => {
         const v = parseVol3(c.size) * COL_HEIGHTS[0];
@@ -954,7 +1056,7 @@
         add(10, '10. หลังคา', `หลังคา (${cls.label})`, s.tag, s.thick > 0 ? `หนา ${s.thick} ม.` : 'โครงเหล็ก/เมทัลชีท', 'ตร.ม.', s.w * s.h, v, v * (REBAR_RATIO[cls.behavior] || 0));
       });
 
-      const rows = [['ลำดับโครงสร้าง', 'หมวดงาน', 'รหัส', 'ขนาดหน้าตัด', 'ปริมาณ', 'หน่วย', 'คอนกรีต (ลบ.ม.)', 'เหล็กเสริมประมาณการ (กก.)']];
+      const rows = [['ลำดับโครงสร้าง', 'หมวดงาน', 'รหัส/รุ่น', 'ขนาดหน้าตัด', 'ปริมาณ', 'หน่วย', 'คอนกรีตหล่อในที่ (ลบ.ม.)', 'เหล็กเสริมหล่อในที่ (กก.)']];
       let totConc = 0, totRebar = 0;
       Object.values(sum).sort((a, b) => a.order - b.order).forEach(r => {
         rows.push([r.floorName, r.cat, r.tag, r.size, r.qty.toFixed(2), r.unit, r.vol.toFixed(3), Math.round(r.rebar)]);
@@ -967,23 +1069,23 @@
       const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'BOQ_10_Elements_RC_Plan.csv';
+      a.download = 'BOQ_11_Elements_With_Piles.csv';
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    // ---------- 3D Engine ----------
+    // ---------- 3D Engine (Including Subsurface I-Piles) ----------
     function project3D(x, y, z, cx, cy) {
       const dx = x - cx;
       const dy = y - cy;
       const rx = dx * Math.cos(rotZ) - dy * Math.sin(rotZ);
       const ry = dx * Math.sin(rotZ) + dy * Math.cos(rotZ);
-      const k = 35 * zoom3D;
+      const k = 32 * zoom3D;
       return {
         x: canvas.width / 2 + rx * k,
-        y: canvas.height / 2 + (ry * Math.cos(rotX) - (z - 2.6) * Math.sin(rotX)) * k + 40
+        y: canvas.height / 2 + (ry * Math.cos(rotX) - (z - 1.8) * Math.sin(rotX)) * k + 20
       };
     }
 
@@ -992,6 +1094,14 @@
       const dy = y - cy;
       const ry = dx * Math.sin(rotZ) + dy * Math.cos(rotZ);
       return ry * Math.sin(rotX) + z * Math.cos(rotX);
+    }
+
+    function getPileOffsets(cnt) {
+      if (cnt === 1) return [[0, 0]];
+      if (cnt === 2) return [[0, -0.38], [0, 0.38]];
+      if (cnt === 3) return [[0, -0.35], [-0.35, 0.30], [0.35, 0.30]];
+      if (cnt >= 4) return [[-0.38, -0.38], [0.38, -0.38], [-0.38, 0.38], [0.38, 0.38]];
+      return [];
     }
 
     function getSlab3DStyle(s) {
@@ -1031,8 +1141,29 @@
 
       const items = [];
 
+      // 0 & 1. เสาเข็มใต้ดิน + ฐานราก
       footings.forEach(f => {
         const zF = LEVEL_Z[0];
+        const cnt = getPileCount(f);
+        const visDepth = Math.min(4.5, Math.max(2.0, (f.pileLen || 16) * 0.22)); // สเกลความลึกเสาเข็มให้มองเห็นสมส่วนใน 3D
+        const offsets = getPileOffsets(cnt);
+
+        offsets.forEach(([ox, oy]) => {
+          items.push({
+            d: depthOf(f.gx + ox, f.gy + oy, zF - visDepth / 2, cx, cy) - 0.02,
+            fn: () => {
+              const pTop = project3D(f.gx + ox, f.gy + oy, zF, cx, cy);
+              const pBot = project3D(f.gx + ox, f.gy + oy, zF - visDepth, cx, cy);
+              ctx.strokeStyle = 'rgba(251, 146, 60, 0.85)';
+              ctx.lineWidth = Math.max(3, (f.pileSize || 0.22) * 18) * Math.min(zoom3D, 1.5);
+              ctx.beginPath();
+              ctx.moveTo(pTop.x, pTop.y);
+              ctx.lineTo(pBot.x, pBot.y);
+              ctx.stroke();
+            }
+          });
+        });
+
         items.push({
           d: depthOf(f.gx, f.gy, zF, cx, cy),
           fn: () => {
@@ -1043,7 +1174,7 @@
             const p2 = project3D(f.gx + hw, f.gy - hd, zF, cx, cy);
             const p3 = project3D(f.gx + hw, f.gy + hd, zF, cx, cy);
             const p4 = project3D(f.gx - hw, f.gy + hd, zF, cx, cy);
-            ctx.fillStyle = f.ftype && f.ftype.startsWith('pile') ? 'rgba(234, 88, 12, 0.65)' : 'rgba(245, 158, 11, 0.55)';
+            ctx.fillStyle = cnt > 0 ? 'rgba(234, 88, 12, 0.65)' : 'rgba(245, 158, 11, 0.55)';
             ctx.strokeStyle = '#f59e0b';
             ctx.lineWidth = 1.5;
             ctx.beginPath();
@@ -1056,6 +1187,7 @@
         });
       });
 
+      // 2, 5, 8. เสาตอม่อ, เสาชั้น 1, เสาชั้น 2
       columns.forEach(c => {
         const zBot = LEVEL_Z[c.floor];
         const zTop = LEVEL_Z[c.floor + 1];
@@ -1074,6 +1206,7 @@
         });
       });
 
+      // 3, 6, 9. คาน
       beams.forEach(b => {
         const zLevel = LEVEL_Z[b.floor];
         const [, depthM] = b.size.split('x').map(Number);
@@ -1095,6 +1228,7 @@
         });
       });
 
+      // 4, 7, 10. พื้น / หลังคา
       slabs.forEach(s => {
         const zTop = LEVEL_Z[s.floor];
         const mx = (xs[s.i] + xs[s.i + 1]) / 2;
@@ -1124,7 +1258,27 @@
       items.forEach(it => it.fn());
     }
 
-    // ---------- 2D Plan & Engineering Symbols ----------
+    // ---------- 2D Plan & I-Pile Symbol ----------
+    function drawIPileSymbol(x, y, sz) {
+      ctx.save();
+      ctx.strokeStyle = '#9a3412';
+      ctx.lineWidth = 1.6;
+      const hw = sz * 0.45;
+      const hh = sz * 0.55;
+      ctx.beginPath();
+      // ปีกบน
+      ctx.moveTo(x - hw, y - hh);
+      ctx.lineTo(x + hw, y - hh);
+      // แกนกลางตัว I
+      ctx.moveTo(x, y - hh);
+      ctx.lineTo(x, y + hh);
+      // ปีกล่าง
+      ctx.moveTo(x - hw, y + hh);
+      ctx.lineTo(x + hw, y + hh);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function drawArrow(x1, y1, x2, y2, color) {
       const head = 6;
       const angle = Math.atan2(y2 - y1, x2 - x1);
@@ -1306,36 +1460,46 @@
         ctx.fillText(`${gridY[j].toFixed(2)}`, p1.x - 22, (p1.y + p2.y) / 2);
       }
 
-      // 4. Footings
+      // 4. Footings & I-Piles (Level 0)
       if (currentFloor === 0) {
         footings.forEach(f => {
           const pt = toCanvas(f.gx, f.gy);
           const [wStr, dStr] = f.size.split('x').map(Number);
-          const wPx = Math.max(24, (wStr || 1.0) * 28);
-          const hPx = Math.max(24, (dStr || 1.0) * 28);
+          const wPx = Math.max(28, (wStr || 1.0) * 30);
+          const hPx = Math.max(28, (dStr || 1.0) * 30);
+          const cnt = getPileCount(f);
 
-          ctx.fillStyle = f.ftype && f.ftype.startsWith('pile') ? 'rgba(254, 215, 170, 0.85)' : 'rgba(254, 243, 199, 0.85)';
-          ctx.strokeStyle = f.ftype && f.ftype.startsWith('pile') ? '#ea580c' : '#d97706';
+          ctx.fillStyle = cnt > 0 ? 'rgba(254, 215, 170, 0.85)' : 'rgba(254, 243, 199, 0.85)';
+          ctx.strokeStyle = cnt > 0 ? '#ea580c' : '#d97706';
           ctx.lineWidth = 1.5;
           ctx.fillRect(pt.x - wPx / 2, pt.y - hPx / 2, wPx, hPx);
           ctx.strokeRect(pt.x - wPx / 2, pt.y - hPx / 2, wPx, hPx);
 
-          ctx.fillStyle = '#c2410c';
-          if (f.ftype === 'pile1') {
-            ctx.beginPath(); ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2); ctx.fill();
-          } else if (f.ftype === 'pile2') {
-            ctx.beginPath(); ctx.arc(pt.x, pt.y - hPx * 0.25, 3.5, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(pt.x, pt.y + hPx * 0.25, 3.5, 0, Math.PI * 2); ctx.fill();
-          } else if (f.ftype === 'pile4') {
+          // วาดสัญลักษณ์เสาเข็มรูปตัวไอ (I-Section) ตามจำนวนเข็ม
+          if (cnt === 1) {
+            drawIPileSymbol(pt.x, pt.y, 11);
+          } else if (cnt === 2) {
+            drawIPileSymbol(pt.x, pt.y - hPx * 0.25, 9);
+            drawIPileSymbol(pt.x, pt.y + hPx * 0.25, 9);
+          } else if (cnt === 3) {
+            drawIPileSymbol(pt.x, pt.y - hPx * 0.25, 8);
+            drawIPileSymbol(pt.x - wPx * 0.24, pt.y + hPx * 0.24, 8);
+            drawIPileSymbol(pt.x + wPx * 0.24, pt.y + hPx * 0.24, 8);
+          } else if (cnt >= 4) {
             [-1, 1].forEach(dx => [-1, 1].forEach(dy => {
-              ctx.beginPath(); ctx.arc(pt.x + dx * wPx * 0.24, pt.y + dy * hPx * 0.24, 3, 0, Math.PI * 2); ctx.fill();
+              drawIPileSymbol(pt.x + dx * wPx * 0.24, pt.y + dy * hPx * 0.24, 8);
             }));
           }
 
           ctx.fillStyle = '#b45309';
           ctx.font = 'bold 10px sans-serif';
           ctx.textAlign = 'right';
-          ctx.fillText(f.tag, pt.x - wPx / 2 - 4, pt.y + hPx / 2);
+          ctx.fillText(f.tag, pt.x - wPx / 2 - 4, pt.y + hPx / 2 - 2);
+          if (cnt > 0 && f.pileSpec) {
+            ctx.fillStyle = '#c2410c';
+            ctx.font = '9px sans-serif';
+            ctx.fillText(`${cnt}x${f.pileSpec.split('x')[0]}`, pt.x - wPx / 2 - 4, pt.y + hPx / 2 + 9);
+          }
         });
       }
 
@@ -1363,12 +1527,12 @@
       // 6. Columns
       columns.filter(c => c.floor === currentFloor).forEach(c => {
         const pt = toCanvas(c.gx, c.gy);
-        const sz = c.floor === 0 ? 15 : (c.tag === 'C3' ? 18 : (c.tag === 'C2' ? 16 : 13));
-        ctx.fillStyle = c.floor === 0 ? '#78350f' : '#0f172a';
+        const sz = c.floor === 0 ? 13 : (c.tag === 'C3' ? 18 : (c.tag === 'C2' ? 16 : 13));
+        ctx.fillStyle = c.floor === 0 ? 'rgba(120, 53, 15, 0.85)' : '#0f172a';
         ctx.fillRect(pt.x - sz / 2, pt.y - sz / 2, sz, sz);
         ctx.font = 'bold 10px sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(c.tag, pt.x + 12, pt.y - 11);
+        ctx.fillText(c.tag, pt.x + 14, pt.y - 11);
       });
 
       // 7. Hover & Active Snap
