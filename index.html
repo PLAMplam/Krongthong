@@ -185,22 +185,30 @@
           <button onclick="fillAllSlabsCurrentFloor()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg font-bold text-xs whitespace-nowrap">ปูเต็มชั้น</button>
         </div>
         <select id="slab-type" onchange="onSlabPresetChange()" class="w-full border border-slate-300 rounded-lg px-2 py-1 text-xs font-medium">
-          <option value="S1|0.10|rgba(167,243,208,0.35)|#065f46|2way|0.00">S1 พื้นหล่อในที่ (หนา 10 ซม.)</option>
-          <option value="S2|0.12|rgba(147,197,253,0.35)|#1e40af|2way|0.00">S2 พื้นห้องน้ำ/ระเบียง (หนา 12 ซม. -0.05)</option>
+          <option value="S1|0.10|rgba(167,243,208,0.35)|#065f46|auto|0.00">S1 พื้นหล่อในที่ (หนา 10 ซม. - เช็ค Ly/Lx อัตโนมัติ)</option>
+          <option value="S1-1W|0.10|rgba(167,243,208,0.35)|#065f46|1way|0.00">S1-1W พื้นทางเดียว One-Way (หนา 10 ซม.)</option>
+          <option value="S1-2W|0.10|rgba(167,243,208,0.35)|#065f46|2way|0.00">S1-2W พื้นสองทาง Two-Way (หนา 10 ซม.)</option>
+          <option value="S2|0.12|rgba(147,197,253,0.35)|#1e40af|auto|-0.05">S2 พื้นห้องน้ำ/ระเบียง (หนา 12 ซม. ลดระดับ -0.05)</option>
           <option value="GS|0.10|rgba(203,213,225,0.45)|#334155|sog|0.00">GS พื้นวางบนดิน Slab on Ground (10 ซม.)</option>
           <option value="SP|0.05|rgba(253,230,138,0.40)|#92400e|precast|0.00">SP พื้นสำเร็จรูป + Topping (5+5 ซม.)</option>
           <option value="RF|0.00|rgba(251,146,60,0.30)|#9a3412|roof|0.00">RF โครงหลังคาเหล็ก (Roof)</option>
         </select>
         <div class="grid grid-cols-2 gap-1.5">
           <div>
-            <label class="text-[10px] text-slate-500">ทิศทางวางแผ่น</label>
+            <label class="text-[10px] text-slate-500">ทิศทางเหล็กหลัก / แผ่น</label>
             <select id="slab-dir" onchange="saveFloorMemory()" class="w-full border rounded px-1.5 py-1">
-              <option value="auto">อัตโนมัติ (ช่วงสั้น)</option>
+              <option value="auto">อัตโนมัติ (ด้านสั้น Lx)</option>
               <option value="x">ตามแนวแกน X</option>
               <option value="y">ตามแนวแกน Y</option>
             </select>
           </div>
           <div><label class="text-[10px] text-slate-500">ระดับลด/เพิ่ม (ม.)</label><input id="slab-elev" type="number" step="0.05" value="0.00" onchange="saveFloorMemory()" class="w-full border rounded px-1.5 py-1 font-mono" /></div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-[10px] text-slate-600 leading-snug">
+          <b>เกณฑ์วิศวกรรมพื้น คสล.:</b><br/>
+          • <b>Ly/Lx ≥ 2:</b> พื้นทางเดียว (1-Way) ถ่ายน้ำหนักไปด้านสั้น Lx<br/>
+          • <b>Ly/Lx &lt; 2:</b> พื้นสองทาง (2-Way) ถ่ายน้ำหนักทั้ง 2 ด้าน<br/>
+          • <b>เหล็กเสริมหลัก &amp; กันร้าว:</b> เส้นผ่านศูนย์กลางไม่น้อยกว่า <b>8 มม.</b>
         </div>
       </div>
 
@@ -245,7 +253,7 @@
       <div class="border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50">
         <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
           <input id="show-load-transfer" type="checkbox" checked onchange="toggleLoadSettings()" class="rounded text-blue-600" />
-          <span>แสดงน้ำหนักบรรทุก (DL / LL / OW)</span>
+          <span>แสดงน้ำหนักบรรทุก &amp; เส้นถ่ายโหลด</span>
         </label>
         <div id="load-settings-body" class="space-y-1.5 pt-1">
           <label class="flex items-center gap-2 text-slate-600 cursor-pointer">
@@ -301,10 +309,10 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1 text-[11px] text-slate-600 leading-relaxed">
-        <div class="font-bold text-slate-800">💡 วิธีใช้งานเบื้องต้น</div>
-        <p>• <b>ระดับ 0:</b> คลิกจุดตัดกริดเพื่อวางฐานรากและเสาตอม่อ</p>
-        <p>• <b>ระดับ 1–3:</b> ลากจุดตัดหัว-ท้ายเพื่อวางคาน และคลิกในช่องเพื่อวางพื้นหรือบันไดตัว U</p>
-        <p>• <b>โหมด 3D:</b> ลากเมาส์หรือใช้นิ้วหมุนดูโมเดล 3 มิติ และหมุนลูกกลิ้งเมาส์เพื่อซูมเข้า-ออก</p>
+        <div class="font-bold text-slate-800">💡 สัญลักษณ์พื้นบนแบบแปลน</div>
+        <p>• <b>ลูกศร 2 หัว (↔):</b> พื้นทางเดียว (1-Way) ชี้ตามด้านสั้น $L_x$ (ทิศเหล็กเสริมหลัก)</p>
+        <p>• <b>เส้นทแยงมุม (✕):</b> พื้นสองทาง (2-Way) เสริมเหล็กและเหล็กคอม้าสลับทั้ง 2 ทิศทาง</p>
+        <p>• <b>เหล็กเสริมพื้น:</b> เหล็กหลักและเหล็กกันร้าวต้องมีขนาด <b>≥ Ø8 มม.</b></p>
       </div>
 
     </aside>
@@ -362,7 +370,7 @@
       1: {
         colSel: 'C1|0.20|0.20|3.20', colW: '0.20', colL: '0.20', colH: '3.20',
         beamSel: 'GB|0.20|0.50|#7c3aed|0.00', beamW: '0.20', beamD: '0.50', beamElev: '0.00',
-        slabSel: 'S1|0.10|rgba(167,243,208,0.35)|#065f46|2way|0.00', slabDir: 'auto', slabElev: '0.00'
+        slabSel: 'S1|0.10|rgba(167,243,208,0.35)|#065f46|auto|0.00', slabDir: 'auto', slabElev: '0.00'
       },
       2: {
         colSel: 'C1|0.20|0.20|3.20', colW: '0.20', colL: '0.20', colH: '3.20',
@@ -426,6 +434,22 @@
     function getConcretePattern(key) {
       if (!patternCache[key]) patternCache[key] = ctx.createPattern(CONCRETE_TEX[key] || CONCRETE_TEX.structural, 'repeat');
       return patternCache[key];
+    }
+
+    // วิเคราะห์พฤติกรรมพื้นตามเกณฑ์วิศวกรรม (Ly / Lx)
+    function analyzeSlabBehavior(s) {
+      const lx = Math.min(s.w, s.h);
+      const ly = Math.max(s.w, s.h);
+      const ratio = ly / Math.max(lx, 0.01);
+      const shortAxis = (s.customDir === 'x' || s.customDir === 'y')
+        ? s.customDir
+        : (s.w <= s.h ? 'x' : 'y');
+
+      let effectiveMode = s.mode;
+      if (s.mode === 'auto') {
+        effectiveMode = ratio >= 2.0 ? '1way' : '2way';
+      }
+      return { lx, ly, ratio, shortAxis, effectiveMode };
     }
 
     function saveStairMemory() {
@@ -874,12 +898,23 @@
 
       slabs.forEach(s => {
         if (s.mode === 'roof') return;
-        const maxSpan = Math.max(s.w, s.h);
-        const minSpan = Math.min(s.w, s.h);
-        if (s.mode === 'precast' && minSpan > 4.5) {
-          msgs.push(`พื้นสำเร็จรูป <b>${s.tag}</b> ช่วงสั้น ${minSpan.toFixed(2)} ม. ยาวเกินระยะมาตรฐานแผ่นพื้น (≤ 4.00-4.50 ม.)`);
-        } else if (s.mode !== 'precast' && s.mode !== 'sog' && s.thick < minSpan / 35) {
-          msgs.push(`พื้นหล่อในที่ <b>${s.tag}</b> หนา ${(s.thick * 100).toFixed(0)} ซม. อาจบางเกินไปสำหรับช่วง ${maxSpan.toFixed(2)} ม.`);
+        const { lx, ly, ratio, effectiveMode } = analyzeSlabBehavior(s);
+        const bayName = `${getGridLabelX(s.i)}-${getGridLabelX(s.i + 1)}/${getGridLabelY(s.j)}-${getGridLabelY(s.j + 1)}`;
+
+        // ตรวจสอบความประหยัดตามเกณฑ์ Ly/Lx
+        if (s.mode === '2way' && ratio >= 2.0) {
+          msgs.push(`พื้น <b>${s.tag}</b> ชั้น ${s.floor} (${bayName}): มีค่า Ly/Lx = <b>${ratio.toFixed(2)} (≥ 2)</b> ควรออกแบบเป็น <b>พื้นทางเดียว (1-Way)</b> จะประหยัดกว่า`);
+        } else if (s.mode === '1way' && ratio < 2.0) {
+          msgs.push(`พื้น <b>${s.tag}</b> ชั้น ${s.floor} (${bayName}): มีค่า Ly/Lx = <b>${ratio.toFixed(2)} (&lt; 2)</b> ควรออกแบบเป็น <b>พื้นสองทาง (2-Way)</b> จะประหยัดและควบคุมการแอ่นตัวได้ดีกว่า`);
+        }
+
+        if (effectiveMode === 'precast' && lx > 4.5) {
+          msgs.push(`พื้นสำเร็จรูป <b>${s.tag}</b> ช่วงสั้น Lx = ${lx.toFixed(2)} ม. ยาวเกินระยะมาตรฐานแผ่นพื้น (≤ 4.00-4.50 ม.)`);
+        } else if (effectiveMode !== 'precast' && effectiveMode !== 'sog') {
+          const minThick = effectiveMode === '1way' ? lx / 25 : lx / 35;
+          if (s.thick < minThick - 0.005) {
+            msgs.push(`พื้น <b>${s.tag}</b> (${effectiveMode === '1way' ? '1-Way' : '2-Way'}) หนา ${(s.thick * 100).toFixed(0)} ซม. อาจบางเกินไปสำหรับช่วงสั้น Lx = ${lx.toFixed(2)} ม. (แนะนำ ≥ ${Math.ceil(minThick * 100)} ซม.)`);
+          }
         }
       });
 
@@ -904,10 +939,12 @@
         }
       });
 
+      const rebarRuleNote = `<div class="bg-blue-50 border border-blue-200 rounded-lg p-2 text-blue-900 leading-snug">📌 <b>ข้อกำหนดเหล็กเสริมพื้น:</b> เหล็กเสริมหลักและเหล็กกันร้าวต้องมีขนาด <b>ไม่น้อยกว่า Ø8 มม.</b> (1-Way เสริมคอม้าสลับด้านสั้น / 2-Way เสริมคอม้าสลับทั้ง 2 ด้าน)</div>`;
+
       if (msgs.length === 0) {
-        box.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-emerald-800 font-medium">✓ โครงสร้างเบื้องต้นปกติ สัดส่วนปลอดภัย</div>`;
+        box.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-emerald-800 font-medium">✓ โครงสร้างเบื้องต้นปกติ สัดส่วนปลอดภัย</div>` + rebarRuleNote;
       } else {
-        box.innerHTML = msgs.map(m => `<div class="bg-amber-50 border border-amber-300 rounded-lg p-2 text-amber-900 leading-snug">⚠ ${m}</div>`).join('');
+        box.innerHTML = msgs.map(m => `<div class="bg-amber-50 border border-amber-300 rounded-lg p-2 text-amber-900 leading-snug">⚠ ${m}</div>`).join('') + rebarRuleNote;
       }
     }
 
@@ -963,7 +1000,8 @@
           totalSlabCount++;
           const vol = area * (s.thick || 0);
           concSlab += vol;
-          const ratio = REBAR_RATIO[s.mode] !== undefined ? REBAR_RATIO[s.mode] : REBAR_RATIO['2way'];
+          const { effectiveMode } = analyzeSlabBehavior(s);
+          const ratio = REBAR_RATIO[effectiveMode] !== undefined ? REBAR_RATIO[effectiveMode] : REBAR_RATIO['2way'];
           rebarTotal += vol * ratio;
         }
       });
@@ -1008,7 +1046,7 @@
         ['เสาชั้น 1 (Columns F1)', b.totalColF1, 'ต้น', 'ระดับ ±0.00 ถึง +3.20 ม.'],
         ['เสาชั้น 2 (Columns F2)', b.totalColF2, 'ต้น', 'ระดับ +3.20 ถึง +6.40 ม.'],
         ['ความยาวคานรวม + คานชานพัก LB', b.totalBeamLen.toFixed(2), 'เมตร', `คอนกรีตคาน ${b.concBeam.toFixed(2)} ลบ.ม.`],
-        ['พื้น คสล. (RC Slabs)', b.totalSlabCount, 'ช่อง', `คอนกรีตพื้น ${b.concSlab.toFixed(2)} ลบ.ม.`],
+        ['พื้น คสล. (RC Slabs)', b.totalSlabCount, 'ช่อง', `คอนกรีตพื้น ${b.concSlab.toFixed(2)} ลบ.ม. (เหล็กหลัก/กันร้าว >= 8 มม.)`],
         ['โครงหลังคา (Roof)', b.totalRoofCount, 'ช่อง', 'หลังคาโครงเหล็ก'],
         ['บันไดตัว U (U-Stairs)', b.totalStairCount, 'ชุด', `คอนกรีตบันได+ชานพัก ${b.concStair.toFixed(2)} ลบ.ม.`],
         ['รวมคอนกรีตโครงสร้างทั้งหมด (Gross)', b.totalConc.toFixed(2), 'ลบ.ม.', 'คิดเต็มหน้าตัด'],
@@ -1346,6 +1384,84 @@
       draw();
     }, { passive: false });
 
+    // วาดสัญลักษณ์บนแบบแปลนพื้น (ลูกศร 1-Way ตามด้านสั้น / กากบาท 2-Way / เส้นแบ่งโหลด)
+    function drawSlabSymbols2D(s, x0, y0, wPx, hPx, isBW) {
+      if (s.mode === 'roof') return;
+      const { effectiveMode, shortAxis } = analyzeSlabBehavior(s);
+      const pad = 10;
+      const cx = x0 + wPx / 2;
+      const cy = y0 + hPx / 2;
+
+      ctx.save();
+      if (effectiveMode === '2way') {
+        // สัญลักษณ์พื้นสองทาง (Two-Way): เส้นกากบาททแยงมุม
+        ctx.strokeStyle = isBW ? 'rgba(15, 23, 42, 0.35)' : 'rgba(30, 64, 175, 0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x0 + pad, y0 + pad); ctx.lineTo(x0 + wPx - pad, y0 + hPx - pad);
+        ctx.moveTo(x0 + wPx - pad, y0 + pad); ctx.lineTo(x0 + pad, y0 + hPx - pad);
+        ctx.stroke();
+
+        // เส้นแบ่งการถ่ายน้ำหนัก (Yield Line / Tributary Envelope 45 องศา) เมื่อเปิดแสดงน้ำหนักบรรทุก
+        if (showLoadTransfer) {
+          ctx.strokeStyle = isBW ? 'rgba(100, 116, 139, 0.45)' : 'rgba(219, 39, 119, 0.45)';
+          ctx.setLineDash([4, 3]);
+          const minSide = Math.min(wPx, hPx) / 2;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0); ctx.lineTo(x0 + minSide, y0 + minSide);
+          ctx.moveTo(x0, y0 + hPx); ctx.lineTo(x0 + minSide, y0 + hPx - minSide);
+          ctx.moveTo(x0 + wPx, y0); ctx.lineTo(x0 + wPx - minSide, y0 + minSide);
+          ctx.moveTo(x0 + wPx, y0 + hPx); ctx.lineTo(x0 + wPx - minSide, y0 + hPx - minSide);
+          ctx.moveTo(x0 + minSide, y0 + minSide); ctx.lineTo(x0 + wPx - minSide, y0 + hPx - minSide);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      } else if (effectiveMode === '1way' || effectiveMode === 'precast') {
+        // สัญลักษณ์พื้นทางเดียว (One-Way): ลูกศร 2 หัวชี้ตามด้านสั้น Lx (ทิศเหล็กเสริมหลัก)
+        ctx.strokeStyle = isBW ? '#0f172a' : '#be185d';
+        ctx.fillStyle = isBW ? '#0f172a' : '#be185d';
+        ctx.lineWidth = 1.5;
+        const arrLen = Math.min(wPx, hPx) * 0.34;
+        const head = 6;
+
+        if (shortAxis === 'x') {
+          // ลูกศรแนวนอน (ด้านสั้น X)
+          const xL = cx - arrLen, xR = cx + arrLen;
+          const yLine = cy - 18;
+          ctx.beginPath();
+          ctx.moveTo(xL, yLine); ctx.lineTo(xR, yLine);
+          // หัวลูกศรซ้าย-ขวา
+          ctx.moveTo(xL + head, yLine - 4); ctx.lineTo(xL, yLine); ctx.lineTo(xL + head, yLine + 4);
+          ctx.moveTo(xR - head, yLine - 4); ctx.lineTo(xR, yLine); ctx.lineTo(xR - head, yLine + 4);
+          ctx.stroke();
+
+          if (showLoadTransfer) {
+            ctx.strokeStyle = isBW ? 'rgba(100, 116, 139, 0.45)' : 'rgba(219, 39, 119, 0.45)';
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath(); ctx.moveTo(cx, y0 + 4); ctx.lineTo(cx, y0 + hPx - 4); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        } else {
+          // ลูกศรแนวตั้ง (ด้านสั้น Y)
+          const yT = cy - arrLen, yB = cy + arrLen;
+          const xLine = cx - Math.min(wPx * 0.32, 55);
+          ctx.beginPath();
+          ctx.moveTo(xLine, yT); ctx.lineTo(xLine, yB);
+          ctx.moveTo(xLine - 4, yT + head); ctx.lineTo(xLine, yT); ctx.lineTo(xLine + 4, yT + head);
+          ctx.moveTo(xLine - 4, yB - head); ctx.lineTo(xLine, yB); ctx.lineTo(xLine + 4, yB - head);
+          ctx.stroke();
+
+          if (showLoadTransfer) {
+            ctx.strokeStyle = isBW ? 'rgba(100, 116, 139, 0.45)' : 'rgba(219, 39, 119, 0.45)';
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath(); ctx.moveTo(x0 + 4, cy); ctx.lineTo(x0 + wPx - 4, cy); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
     function drawUStair2D(st, xs, ys, scale) {
       const m = getStairMetrics(st);
       const x0 = xs[st.i], x1 = xs[st.i + 1];
@@ -1484,17 +1600,27 @@
           const x0 = xs[s.i], y0 = ys[s.j], wPx = s.w * scale, hPx = s.h * scale;
           ctx.fillStyle = isBW ? '#f1f5f9' : s.fill;
           ctx.fillRect(x0 + 3, y0 + 3, wPx - 6, hPx - 6);
+
+          // วาดสัญลักษณ์ 1-Way / 2-Way และเส้นแบ่งน้ำหนัก
+          drawSlabSymbols2D(s, x0, y0, wPx, hPx, isBW);
+
+          const { ratio, effectiveMode } = analyzeSlabBehavior(s);
+          const modeLabel = s.mode === 'roof' ? 'ROOF' :
+                            s.mode === 'sog' ? 'SOG' :
+                            s.mode === 'precast' ? 'PRECAST' :
+                            (effectiveMode === '1way' ? `1-WAY (${ratio.toFixed(2)})` : `2-WAY (${ratio.toFixed(2)})`);
+
           ctx.fillStyle = isBW ? '#0f172a' : s.textCol;
-          ctx.font = 'bold 12px sans-serif';
+          ctx.font = 'bold 11px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(`${s.tag} (t=${(s.thick * 100).toFixed(0)}ซม.) ${formatElev(s.elevOffset)}`, x0 + wPx / 2, y0 + hPx / 2);
+          ctx.fillText(`${s.tag} [${modeLabel}] t=${(s.thick * 100).toFixed(0)}ซม. ${formatElev(s.elevOffset)}`, x0 + wPx / 2, y0 + hPx / 2 - 2);
 
           if (showLoadTransfer && s.mode !== 'roof') {
             const dl = (s.thick * 2400) + loadSDL;
             const totalW = Math.round(dl + loadLL);
             ctx.font = '10px monospace';
             ctx.fillStyle = '#475569';
-            ctx.fillText(`DL+LL = ${totalW} kg/m²`, x0 + wPx / 2, y0 + hPx / 2 + 15);
+            ctx.fillText(`DL+LL=${totalW} kg/m² | เหล็ก ≥ Ø8มม.`, x0 + wPx / 2, y0 + hPx / 2 + 13);
           }
         });
 
@@ -1687,11 +1813,9 @@
       const f1a = v0 + 0.05, f1b = f1a + m.flightWidth;
       const f2b = v1 - 0.05, f2a = f2b - m.flightWidth;
 
-      // คานรับชานพัก (LB) และแผ่นชานพัก
       pushPrism(items, R(edge - m.lbW / 2, edge + m.lbW / 2, v0, v1, zMid - m.lbD, zMid - dEff), 'structural', 1, cx, cy);
       pushPrism(items, R(landLo, landHi, v0 + 0.05, v1 - 0.05, zMid - dEff, zMid), 'stair', 1, cx, cy);
 
-      // ก้อนขั้นบันไดชิ้นเดียว (รวมลูกตั้ง + ลูกนอน + ท้องเอียง ไม่มีหน้าซ้อนทับกัน)
       const pushSingleStep = (va, vb, uStart, uEnd, zTreadBot, zTreadTop, zSoffitStart, zSoffitEnd) => {
         const pts = [
           P(uStart, va, zSoffitStart),
