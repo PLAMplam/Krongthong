@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RC Plan Pro v6.3 — โปรแกรมเขียนแบบโครงสร้าง คสล. 2D/3D & BOQ</title>
+  <title>RC Plan Pro v6.4 — โปรแกรมเขียนแบบโครงสร้าง คสล. 2D/3D, ถ่ายโหลดลงฐานราก & BOQ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @media print {
@@ -26,8 +26,8 @@
   <!-- Top Navbar -->
   <header class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between shadow-md shrink-0">
     <div class="flex items-center gap-3">
-      <div class="bg-blue-600 text-white font-black px-2.5 py-1 rounded text-sm tracking-wide">RC PLAN v6.3</div>
-      <h1 class="font-bold text-sm md:text-base hidden sm:block">ระบบเขียนแบบโครงสร้าง คสล. 2D / 3D & ถอดปริมาณ BOQ</h1>
+      <div class="bg-blue-600 text-white font-black px-2.5 py-1 rounded text-sm tracking-wide">RC PLAN v6.4</div>
+      <h1 class="font-bold text-sm md:text-base hidden sm:block">ระบบเขียนแบบโครงสร้าง คสล. 2D / 3D, ถ่ายโหลดลงเสาเข็ม & BOQ</h1>
       <span id="stage-badge" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-semibold px-2.5 py-0.5 rounded-full">ฐานราก/ตอม่อ</span>
     </div>
 
@@ -104,22 +104,22 @@
           <span class="text-[10px] opacity-80">คลิกจุดตัด</span>
         </button>
         <select id="footing-type" onchange="onFootingPresetChange()" class="w-full border border-slate-300 rounded-lg px-2 py-1 text-xs font-medium">
-          <option value="F1|1.00|1.00|0.30|0|">F1 ฐานแผ่ (1.00x1.00x0.30 ม.)</option>
-          <option value="F2|1.20|1.20|0.35|0|">F2 ฐานแผ่ (1.20x1.20x0.35 ม.)</option>
-          <option value="F1P|0.80|0.80|0.45|1|I-0.22">F1P ฐานเข็มเดี่ยว (0.80x0.80x0.45)</option>
-          <option value="F2P|0.80|1.50|0.50|2|I-0.22">F2P ฐานเข็มคู่ (0.80x1.50x0.50)</option>
-          <option value="F3P|1.40|1.40|0.55|3|I-0.22">F3P ฐานเข็ม 3 ต้น (1.40x1.40x0.55)</option>
-          <option value="F4P|1.50|1.50|0.60|4|I-0.22">F4P ฐานเข็ม 4 ต้น (1.50x1.50x0.60)</option>
+          <option value="F1|1.00|1.00|0.30|0||8">F1 ฐานแผ่ (1.00x1.00x0.30 ม.)</option>
+          <option value="F2|1.20|1.20|0.35|0||8">F2 ฐานแผ่ (1.20x1.20x0.35 ม.)</option>
+          <option value="F1P|0.80|0.80|0.45|1|I-0.22|20">F1P ฐานเข็มเดี่ยว (0.80x0.80x0.45)</option>
+          <option value="F2P|0.80|1.50|0.50|2|I-0.22|20">F2P ฐานเข็มคู่ (0.80x1.50x0.50)</option>
+          <option value="F3P|1.40|1.40|0.55|3|I-0.22|20">F3P ฐานเข็ม 3 ต้น (1.40x1.40x0.55)</option>
+          <option value="F4P|1.50|1.50|0.60|4|I-0.22|20">F4P ฐานเข็ม 4 ต้น (1.50x1.50x0.60)</option>
         </select>
         <div class="grid grid-cols-3 gap-1.5">
           <div><label class="text-[10px] text-slate-500">กว้าง W (ม.)</label><input id="footing-w" type="number" step="0.05" value="1.00" onchange="saveFloorMemory()" class="w-full border rounded px-1.5 py-1 font-mono" /></div>
           <div><label class="text-[10px] text-slate-500">ยาว L (ม.)</label><input id="footing-l" type="number" step="0.05" value="1.00" onchange="saveFloorMemory()" class="w-full border rounded px-1.5 py-1 font-mono" /></div>
           <div><label class="text-[10px] text-slate-500">หนา D (ม.)</label><input id="footing-d" type="number" step="0.05" value="0.30" onchange="saveFloorMemory()" class="w-full border rounded px-1.5 py-1 font-mono" /></div>
         </div>
-        <div class="grid grid-cols-2 gap-1.5">
+        <div class="grid grid-cols-3 gap-1.5">
           <div>
-            <label class="text-[10px] text-slate-500">จำนวนเสาเข็ม</label>
-            <select id="footing-piles" onchange="onPileCountChange()" class="w-full border rounded px-1.5 py-1">
+            <label class="text-[10px] text-slate-500">จำนวนเข็ม</label>
+            <select id="footing-piles" onchange="onPileCountChange()" class="w-full border rounded px-1 py-1">
               <option value="0">0 (ฐานแผ่)</option>
               <option value="1">1 ต้น</option>
               <option value="2">2 ต้น</option>
@@ -128,8 +128,12 @@
             </select>
           </div>
           <div id="pile-size-wrap" class="opacity-40 pointer-events-none">
-            <label class="text-[10px] text-slate-500">หน้าตัดเสาเข็ม</label>
+            <label class="text-[10px] text-slate-500">หน้าตัดเข็ม</label>
             <input id="footing-pile-size" type="text" value="I-0.22" onchange="saveFloorMemory()" class="w-full border rounded px-1.5 py-1 font-mono" />
+          </div>
+          <div>
+            <label id="footing-cap-label" class="text-[10px] font-semibold text-amber-700">qa ดิน (T/m²)</label>
+            <input id="footing-cap" type="number" step="1" min="1" value="8" onchange="saveFloorMemory()" class="w-full border border-amber-300 bg-amber-50/50 rounded px-1.5 py-1 font-mono font-bold text-slate-900" />
           </div>
         </div>
       </div>
@@ -274,9 +278,10 @@
             <input id="show-beam-ow" type="checkbox" checked onchange="saveLoadSettings()" class="rounded text-blue-600" />
             <span>แสดงน้ำหนักคานตัวเอง (Self-Weight)</span>
           </label>
-          <div class="grid grid-cols-2 gap-1.5">
+          <div class="grid grid-cols-3 gap-1.5">
             <div><label class="text-[10px] text-slate-500">SDL (kg/m²)</label><input id="load-sdl" type="number" step="10" value="100" onchange="saveLoadSettings()" class="w-full border rounded px-1.5 py-1 font-mono bg-white" /></div>
             <div><label class="text-[10px] text-slate-500">LL (kg/m²)</label><input id="load-ll" type="number" step="10" value="200" onchange="saveLoadSettings()" class="w-full border rounded px-1.5 py-1 font-mono bg-white" /></div>
+            <div><label class="text-[10px] text-slate-500">ผนัง (kg/m)</label><input id="load-wall" type="number" step="20" value="180" onchange="saveLoadSettings()" class="w-full border rounded px-1.5 py-1 font-mono bg-white" /></div>
           </div>
         </div>
       </div>
@@ -302,6 +307,7 @@
           <div class="flex justify-between"><span>เสาชั้น 1 / ชั้น 2:</span><span id="stat-col" class="font-mono font-bold text-white">0 / 0 ต้น</span></div>
           <div class="flex justify-between"><span>ความยาวคานรวม:</span><span id="stat-beam" class="font-mono font-bold text-sky-300">0.00 ม.</span></div>
           <div class="flex justify-between"><span>พื้น / หลังคา / บันได:</span><span id="stat-slab" class="font-mono font-bold text-white">0 / 0 / 0 ชุด</span></div>
+          <div class="flex justify-between"><span>น้ำหนักสูงสุดลงฐานราก:</span><span id="stat-max-load" class="font-mono font-bold text-rose-300">0.00 ตัน</span></div>
         </div>
         <div class="border-t border-slate-700 pt-2 space-y-1">
           <div class="flex justify-between items-baseline">
@@ -323,10 +329,10 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1 text-[11px] text-slate-600 leading-relaxed">
-        <div class="font-bold text-slate-800">💡 เกณฑ์ออกแบบเสา &amp; พื้น (ACI 318)</div>
-        <p>• <b>เสาสั้น vs เสายาว:</b> เช็กค่าความชะลูด <b>kLu/r</b> (r = 0.30b) หากเกิน <b>22</b> (Sway) หรือ <b>40</b> (Non-Sway) ถือเป็นเสายาว ต้องคิดผล P-Delta</p>
-        <p>• <b>เหล็กเสริมเสา:</b> ควรอยู่ในช่วง <b>1%–8%</b> (แนะนำหน้างาน 1.5%–3.5% เพื่อไม่ให้แน่นจุดต่อ)</p>
-        <p>• <b>เหล็กเสริมพื้น:</b> เหล็กหลักและเหล็กกันร้าวต้องมีขนาด <b>≥ Ø8 มม.</b></p>
+        <div class="font-bold text-slate-800">💡 เกณฑ์ออกแบบเสา, ฐานราก &amp; พื้น</div>
+        <p>• <b>ถ่ายโหลดลงฐานราก (Service DL+LL):</b> รวมน้ำหนักหลังคา, พื้น, คาน, ผนัง และเสาทุกชั้นลงสู่เสาเข็ม/ฐานแผ่</p>
+        <p>• <b>เสาสั้น vs เสายาว (ACI 318):</b> เช็ก <b>kLu/r</b> (r = 0.30b) เกิน <b>22</b> (Sway) หรือ <b>40</b> (Non-Sway) ถือเป็นเสายาว</p>
+        <p>• <b>เหล็กเสริม:</b> เสา <b>1%–8%</b> | พื้น <b>≥ Ø8 มม.</b></p>
       </div>
 
     </aside>
@@ -366,6 +372,9 @@
     let frameSwayMode = 'nonsway';
     let loadSDL = 100;
     let loadLL = 200;
+    let loadWall = 180;
+
+    let cachedLoadResults = { colLoads: {}, footingChecks: [], maxFootingLoadT: 0 };
 
     let historyStack = [];
     let beamStart = null;
@@ -378,8 +387,8 @@
 
     let floorMemory = {
       0: {
-        footSel: 'F1|1.00|1.00|0.30|0|', footW: '1.00', footL: '1.00', footD: '0.30',
-        footPiles: '0', footPileSize: 'I-0.22',
+        footSel: 'F1|1.00|1.00|0.30|0||8', footW: '1.00', footL: '1.00', footD: '0.30',
+        footPiles: '0', footPileSize: 'I-0.22', footCap: '8',
         colSel: 'PC1|0.25|0.25|1.20', colW: '0.25', colL: '0.25', colH: '1.20'
       },
       1: {
@@ -451,14 +460,12 @@
       return patternCache[key];
     }
 
-    // วิเคราะห์พฤติกรรมเสาสั้น vs เสายาว (ACI 318: kLu / r)
     function analyzeColumnSlenderness(c) {
       const { w, l, h } = getColDims(c);
       const minDim = Math.min(w, l);
-      const r = 0.30 * minDim; // รัศมีไจเรชั่นสำหรับเสาสี่เหลี่ยมตาม ACI 318
+      const r = 0.30 * minDim;
       const k = 1.0;
 
-      // หาความลึกคานที่หัวเสา (ชั้นถัดไป) เพื่อหักเป็นความยาวสุทธิ Lu
       const topBeams = beams.filter(b => b.floor === c.floor + 1 &&
         ((b.start.i === c.i && b.start.j === c.j) || (b.end.i === c.i && b.end.j === c.j)));
       let maxBeamDepth = 0;
@@ -471,7 +478,7 @@
       const slenderness = (k * lu) / Math.max(r, 0.01);
       const limit = frameSwayMode === 'sway' ? 22 : 40;
       const isSlender = slenderness > limit;
-      const recMinSize = Math.ceil(((k * lu) / (0.30 * limit)) * 20) / 20; // ปัดขึ้นทีละ 5 ซม.
+      const recMinSize = Math.ceil(((k * lu) / (0.30 * limit)) * 20) / 20;
 
       return { minDim, r, lu, slenderness, limit, isSlender, recMinSize };
     }
@@ -489,6 +496,101 @@
         effectiveMode = ratio >= 2.0 ? '1way' : '2way';
       }
       return { lx, ly, ratio, shortAxis, effectiveMode };
+    }
+
+    // ระบบรวมน้ำหนักถ่ายลงเสา (Tributary Load Tracing จากบนลงล่าง) และเช็กกำลังรับน้ำหนักฐานราก
+    function computeLoadTransfer() {
+      const colLoads = {}; // key: `${floor}_${i}_${j}` -> น้ำหนักสะสม (kg) ที่ก้นเสาชั้นนั้น
+      const nodeLevelLoads = {}; // key: `${floor}_${i}_${j}` -> น้ำหนักที่ถ่ายลงจุดตัดระดับพื้นชั้น `floor` (kg)
+
+      const addNodeLoad = (fl, i, j, kg) => {
+        const key = `${fl}_${i}_${j}`;
+        nodeLevelLoads[key] = (nodeLevelLoads[key] || 0) + kg;
+      };
+
+      // 1. ถ่ายน้ำหนักพื้น & หลังคาลงสู่จุดตัดเสา (ผ่านคานรองรับ 4 ด้าน หรือถ่ายเข้ามุมเสา)
+      slabs.forEach(s => {
+        if (s.mode === 'sog') return; // พื้นวางบนดินถ่ายลงดินโดยตรง ไม่ลงเสาเข็ม/คานหลัก
+        let areaLoadKgM2 = 0;
+        if (s.mode === 'roof' || s.tag === 'RF') {
+          // โครงหลังคาเหล็ก + วัสดุมุง + ลม/จร รวมประมาณ 95 kg/m²
+          areaLoadKgM2 = 95;
+        } else if (s.mode === 'precast') {
+          // แผ่นพื้นสำเร็จ + Topping + SDL + LL
+          areaLoadKgM2 = (0.05 * 2400) + ((s.thick || 0.05) * 2400) + loadSDL + loadLL;
+        } else {
+          areaLoadKgM2 = ((s.thick || 0.10) * 2400) + loadSDL + loadLL;
+        }
+
+        const totalPanelKg = areaLoadKgM2 * s.w * s.h;
+        // กระจายน้ำหนักจากแผงพื้นลงเสา 4 มุม (ตามหลัก Tributary Area สมมาตร 25% ต่อมุม)
+        const cornerKg = totalPanelKg / 4;
+        addNodeLoad(s.floor, s.i, s.j, cornerKg);
+        addNodeLoad(s.floor, s.i + 1, s.j, cornerKg);
+        addNodeLoad(s.floor, s.i, s.j + 1, cornerKg);
+        addNodeLoad(s.floor, s.i + 1, s.j + 1, cornerKg);
+      });
+
+      // 2. ถ่ายน้ำหนักบันไดตัว U ลงจุดตัดเสา 4 มุมของปล่องบันได (แบ่งลงชั้นล่าง 50% และชั้นบน 50%)
+      stairs.forEach(st => {
+        const m = getStairMetrics(st);
+        const stairTotalKg = (m.stairConcVol + m.lbVol) * 2400 + (m.bayWidth * m.runTotal * (loadSDL + Math.max(300, loadLL)));
+        const cornerEach = stairTotalKg / 8;
+        [st.floor, st.floor + 1].forEach(fl => {
+          addNodeLoad(fl, st.i, st.j, cornerEach);
+          addNodeLoad(fl, st.i + 1, st.j, cornerEach);
+          addNodeLoad(fl, st.i, st.j + 1, cornerEach);
+          addNodeLoad(fl, st.i + 1, st.j + 1, cornerEach);
+        });
+      });
+
+      // 3. ถ่ายน้ำหนักคานตัวเอง (Self-Weight) + น้ำหนักผนัง (Wall Load) ลงหัวเสา 2 ฝั่ง (50:50)
+      beams.forEach(b => {
+        const [bw, bd] = b.size.split('x').map(Number);
+        const len = b.length || 0;
+        const beamOwnKg = bw * bd * len * 2400;
+        const wallKg = (b.floor === 3 ? 0 : loadWall) * len; // คานหลังคาไม่มีผนังก่ออิฐรับน้ำหนัก
+        const endKg = (beamOwnKg + wallKg) / 2;
+        addNodeLoad(b.floor, b.start.i, b.start.j, endKg);
+        addNodeLoad(b.floor, b.end.i, b.end.j, endKg);
+      });
+
+      // 4. ไล่รวมน้ำหนักเสาจากชั้นบนสุด (ชั้น 2 -> ชั้น 1 -> ตอม่อชั้น 0)
+      for (let fl = 2; fl >= 0; fl--) {
+        columns.filter(c => c.floor === fl).forEach(c => {
+          const { w, l, h } = getColDims(c);
+          const colOwnKg = w * l * h * 2400;
+          const loadFromAboveCol = colLoads[`${fl + 1}_${c.i}_${c.j}`] || 0;
+          const loadAtTopJoint = nodeLevelLoads[`${fl + 1}_${c.i}_${c.j}`] || 0;
+          colLoads[`${fl}_${c.i}_${c.j}`] = loadFromAboveCol + loadAtTopJoint + colOwnKg;
+        });
+      }
+
+      // 5. คำนวณน้ำหนักรวมลงฐานรากแต่ละจุด (รวมคานคอดิน GB ที่ระดับ ±0.00 + เสาตอม่อ + น้ำหนักฐานรากตัวเอง)
+      let maxFootingLoadT = 0;
+      const footingChecks = footings.map(f => {
+        const { w, l, d } = getFootingDims(f);
+        const footOwnKg = w * l * d * 2400;
+        const pedestalLoadKg = colLoads[`0_${f.i}_${f.j}`] || (nodeLevelLoads[`1_${f.i}_${f.j}`] || 0);
+        const totalKg = pedestalLoadKg + footOwnKg;
+        const totalTon = totalKg / 1000;
+
+        const pCount = f.pileCount || 0;
+        const unitCap = f.capacity || (pCount > 0 ? 20 : 8);
+        const allowTon = pCount > 0 ? (pCount * unitCap) : (w * l * unitCap);
+        const ratio = allowTon > 0 ? (totalTon / allowTon) : 999;
+        const isOver = totalTon > allowTon + 0.01;
+        const recPiles = pCount > 0 ? Math.ceil(totalTon / Math.max(unitCap, 1)) : 0;
+        const recMinArea = pCount === 0 ? (totalTon / Math.max(unitCap, 1)) : 0;
+
+        if (totalTon > maxFootingLoadT) maxFootingLoadT = totalTon;
+        return {
+          footing: f, totalTon, allowTon, ratio, isOver, pCount, unitCap, recPiles, recMinArea
+        };
+      });
+
+      cachedLoadResults = { colLoads, footingChecks, maxFootingLoadT };
+      return cachedLoadResults;
     }
 
     function saveStairMemory() {
@@ -586,6 +688,7 @@
       frameSwayMode = document.getElementById('frame-sway-mode').value || 'nonsway';
       loadSDL = Math.max(0, parseFloat(document.getElementById('load-sdl').value) || 0);
       loadLL = Math.max(0, parseFloat(document.getElementById('load-ll').value) || 0);
+      loadWall = Math.max(0, parseFloat(document.getElementById('load-wall').value) || 0);
       saveState();
       updateAll();
     }
@@ -598,11 +701,24 @@
     function updatePileInputsVisibility() {
       const n = parseInt(document.getElementById('footing-piles').value, 10) || 0;
       const sz = document.getElementById('pile-size-wrap');
-      if (n > 0) sz.classList.remove('opacity-40', 'pointer-events-none');
-      else sz.classList.add('opacity-40', 'pointer-events-none');
+      const capLabel = document.getElementById('footing-cap-label');
+      if (n > 0) {
+        sz.classList.remove('opacity-40', 'pointer-events-none');
+        if (capLabel) capLabel.innerText = 'เข็มรับได้ (T/ต้น)';
+      } else {
+        sz.classList.add('opacity-40', 'pointer-events-none');
+        if (capLabel) capLabel.innerText = 'qa ดิน (T/m²)';
+      }
     }
 
-    function onPileCountChange() { updatePileInputsVisibility(); saveFloorMemory(); }
+    function onPileCountChange() {
+      const n = parseInt(document.getElementById('footing-piles').value, 10) || 0;
+      const capEl = document.getElementById('footing-cap');
+      if (n > 0 && parseFloat(capEl.value) <= 12) capEl.value = '20';
+      if (n === 0 && parseFloat(capEl.value) >= 15) capEl.value = '8';
+      updatePileInputsVisibility();
+      saveFloorMemory();
+    }
 
     function updateSlabThickInputState() {
       const [, , , , modeRaw] = document.getElementById('slab-type').value.split('|');
@@ -626,6 +742,7 @@
         m.footD = document.getElementById('footing-d').value;
         m.footPiles = document.getElementById('footing-piles').value;
         m.footPileSize = document.getElementById('footing-pile-size').value;
+        m.footCap = document.getElementById('footing-cap').value;
       }
       if (currentFloor <= 2) {
         m.colSel = document.getElementById('col-type').value;
@@ -661,25 +778,27 @@
     }
 
     function onFootingPresetChange() {
-      const [, w, l, d, piles, pileSize] = document.getElementById('footing-type').value.split('|');
+      const [, w, l, d, piles, pileSize, defCap] = document.getElementById('footing-type').value.split('|');
       document.getElementById('footing-w').value = w;
       document.getElementById('footing-l').value = l;
       document.getElementById('footing-d').value = d;
       document.getElementById('footing-piles').value = piles || '0';
       if (pileSize) document.getElementById('footing-pile-size').value = pileSize;
+      document.getElementById('footing-cap').value = defCap || ((parseInt(piles, 10) > 0) ? '20' : '8');
       updatePileInputsVisibility();
       saveFloorMemory();
     }
 
     function getSelectedFootingSpec() {
-      const [tag, defW, defL, defD, defPiles, defPSize] = document.getElementById('footing-type').value.split('|');
+      const [tag, defW, defL, defD, defPiles, defPSize, defCap] = document.getElementById('footing-type').value.split('|');
       const w = Math.max(0.30, parseFloat(document.getElementById('footing-w').value) || parseFloat(defW));
       const l = Math.max(0.30, parseFloat(document.getElementById('footing-l').value) || parseFloat(defL));
       const d = Math.max(0.15, parseFloat(document.getElementById('footing-d').value) || parseFloat(defD));
       let pileCount = parseInt(document.getElementById('footing-piles').value, 10);
       if (isNaN(pileCount)) pileCount = parseInt(defPiles, 10) || 0;
       const pileSize = pileCount > 0 ? ((document.getElementById('footing-pile-size').value || defPSize || 'I-0.22').trim()) : '';
-      return { tag, w, l, d, size: `${w.toFixed(2)}x${l.toFixed(2)}x${d.toFixed(2)}`, pileCount, pileSize };
+      const capacity = Math.max(1, parseFloat(document.getElementById('footing-cap').value) || parseFloat(defCap) || (pileCount > 0 ? 20 : 8));
+      return { tag, w, l, d, size: `${w.toFixed(2)}x${l.toFixed(2)}x${d.toFixed(2)}`, pileCount, pileSize, capacity };
     }
 
     function getPileOffsets(f) {
@@ -827,11 +946,11 @@
 
     function loadState() {
       try {
-        const saved = localStorage.getItem('rc_plan_ultimate_v63') || localStorage.getItem('rc_plan_ultimate_v62') || localStorage.getItem('rc_plan_ultimate_v61');
+        const saved = localStorage.getItem('rc_plan_ultimate_v64') || localStorage.getItem('rc_plan_ultimate_v63') || localStorage.getItem('rc_plan_ultimate_v62');
         if (saved) {
           const d = JSON.parse(saved);
           gridX = d.gridX || gridX; gridY = d.gridY || gridY;
-          footings = (d.footings || []).map(f => ({ pileCount: 0, pileSize: '', ...f }));
+          footings = (d.footings || []).map(f => ({ pileCount: 0, pileSize: '', capacity: (f.pileCount > 0 ? 20 : 8), ...f }));
           columns = d.columns || []; beams = d.beams || [];
           slabs = (d.slabs || []).map(s => (s.tag === 'PS' ? { ...s, tag: 'SP' } : s));
           stairs = (d.stairs || []).map(st => ({ soffitType: 'flat', riserCm: 17.5, treadCm: 25.0, landingD: st.waist || 0.15, ...st }));
@@ -840,6 +959,7 @@
           if (d.frameSwayMode) frameSwayMode = d.frameSwayMode;
           if (typeof d.loadSDL === 'number') loadSDL = d.loadSDL;
           if (typeof d.loadLL === 'number') loadLL = d.loadLL;
+          if (typeof d.loadWall === 'number') loadWall = d.loadWall;
           if (d.stairPresetMemory) stairPresetMemory = { ...stairPresetMemory, ...d.stairPresetMemory };
           if (d.floorMemory) floorMemory = { 0: { ...floorMemory[0], ...(d.floorMemory[0] || {}) }, 1: { ...floorMemory[1], ...(d.floorMemory[1] || {}) }, 2: { ...floorMemory[2], ...(d.floorMemory[2] || {}) }, 3: { ...floorMemory[3], ...(d.floorMemory[3] || {}) } };
         }
@@ -849,6 +969,7 @@
       document.getElementById('frame-sway-mode').value = frameSwayMode;
       document.getElementById('load-sdl').value = loadSDL;
       document.getElementById('load-ll').value = loadLL;
+      document.getElementById('load-wall').value = loadWall;
       const body = document.getElementById('load-settings-body');
       if (showLoadTransfer) body.classList.remove('opacity-40', 'pointer-events-none');
       else body.classList.add('opacity-40', 'pointer-events-none');
@@ -857,9 +978,9 @@
 
     function saveState() {
       try {
-        localStorage.setItem('rc_plan_ultimate_v63', JSON.stringify({
+        localStorage.setItem('rc_plan_ultimate_v64', JSON.stringify({
           gridX, gridY, footings, columns, beams, slabs, stairs, floorMemory, stairPresetMemory,
-          showLoadTransfer, showBeamOW, frameSwayMode, loadSDL, loadLL
+          showLoadTransfer, showBeamOW, frameSwayMode, loadSDL, loadLL, loadWall
         }));
       } catch (e) {}
     }
@@ -952,8 +1073,23 @@
     function runEngineeringChecks() {
       const box = document.getElementById('eng-warnings');
       const msgs = [];
+      const { footingChecks } = cachedLoadResults;
 
-      // 1. ตรวจสอบความชะลูดของเสา (เสาสั้น vs เสายาว ตาม ACI 318)
+      // 1. ตรวจสอบกำลังรับน้ำหนักของเสาเข็ม / ฐานแผ่ (Tributary Load Check)
+      footingChecks.forEach(fc => {
+        const f = fc.footing;
+        const gridPos = `${getGridLabelX(f.i)}${getGridLabelY(f.j)}`;
+        if (fc.isOver) {
+          if (fc.pCount > 0) {
+            msgs.push(`ฐานเข็ม <b>${f.tag}</b> (กริด ${gridPos}): น้ำหนักลงฐาน <b>${fc.totalTon.toFixed(1)} ตัน</b> เกินกำลังเข็ม (${fc.pCount} ต้น × ${fc.unitCap}T = <b>${fc.allowTon.toFixed(1)} ตัน</b>) แนะนำเพิ่มเป็น <b>${fc.recPiles} ต้น</b>`);
+          } else {
+            const recSide = Math.ceil(Math.sqrt(fc.recMinArea) * 20) / 20;
+            msgs.push(`ฐานแผ่ <b>${f.tag}</b> (กริด ${gridPos}): น้ำหนักลงฐาน <b>${fc.totalTon.toFixed(1)} ตัน</b> เกินกำลังดิน (qa=${fc.unitCap} T/m² รับได้ <b>${fc.allowTon.toFixed(1)} ตัน</b>) แนะนำขยายฐานเป็น ≥ <b>${recSide.toFixed(2)}×${recSide.toFixed(2)} ม.</b>`);
+          }
+        }
+      });
+
+      // 2. ตรวจสอบความชะลูดของเสา (เสาสั้น vs เสายาว ตาม ACI 318)
       columns.forEach(c => {
         const sl = analyzeColumnSlenderness(c);
         const gridPos = `${getGridLabelX(c.i)}${getGridLabelY(c.j)}`;
@@ -963,7 +1099,7 @@
         }
       });
 
-      // 2. ตรวจสอบเสาต่อเนื่องในแนวดิ่ง
+      // 3. ตรวจสอบเสาต่อเนื่องในแนวดิ่ง
       columns.filter(c => c.floor >= 1).forEach(c => {
         const hasSupport = columns.some(below => below.floor === c.floor - 1 && below.i === c.i && below.j === c.j);
         if (!hasSupport) {
@@ -971,7 +1107,7 @@
         }
       });
 
-      // 3. ตรวจสอบความลึกคาน
+      // 4. ตรวจสอบความลึกคาน
       beams.forEach(b => {
         const [, bd] = b.size.split('x').map(Number);
         if (b.length > 0 && bd < b.length / 18) {
@@ -979,7 +1115,7 @@
         }
       });
 
-      // 4. ตรวจสอบพฤติกรรมพื้น 1-Way vs 2-Way และความหนา
+      // 5. ตรวจสอบพฤติกรรมพื้น 1-Way vs 2-Way และความหนา
       slabs.forEach(s => {
         if (s.mode === 'roof') return;
         const { lx, ly, ratio, effectiveMode } = analyzeSlabBehavior(s);
@@ -1001,7 +1137,7 @@
         }
       });
 
-      // 5. ตรวจสอบบันได
+      // 6. ตรวจสอบบันได
       stairs.forEach((st, idx) => {
         const m = getStairMetrics(st);
         const bay = `${getGridLabelX(st.i)}-${getGridLabelX(st.i + 1)}/${getGridLabelY(st.j)}-${getGridLabelY(st.j + 1)}`;
@@ -1019,7 +1155,7 @@
       const rebarRuleNote = `<div class="bg-blue-50 border border-blue-200 rounded-lg p-2 text-blue-900 leading-snug">📌 <b>ข้อกำหนดเหล็กเสริม:</b> เสาใช้เหล็ก <b>1%–8%</b> (Strong Column–Weak Beam) | พื้นใช้เหล็กหลัก/กันร้าว <b>≥ Ø8 มม.</b></div>`;
 
       if (msgs.length === 0) {
-        box.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-emerald-800 font-medium">✓ โครงสร้างเบื้องต้นปกติ (เสาสั้น &amp; สัดส่วนปลอดภัย)</div>` + rebarRuleNote;
+        box.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-emerald-800 font-medium">✓ โครงสร้างเบื้องต้นปกติ (เสาเข็ม/ฐานรากรับน้ำหนักได้ &amp; เสาสั้นปลอดภัย)</div>` + rebarRuleNote;
       } else {
         box.innerHTML = msgs.map(m => `<div class="bg-amber-50 border border-amber-300 rounded-lg p-2 text-amber-900 leading-snug">⚠ ${m}</div>`).join('') + rebarRuleNote;
       }
@@ -1101,11 +1237,14 @@
 
     function updateAll() {
       const b = calculateBOQ();
+      const loadRes = computeLoadTransfer();
+
       document.getElementById('stat-sub').innerText = `${b.totalFootings} ฐาน / ${b.totalPedestals} ต้น`;
       document.getElementById('stat-pile').innerText = `${b.totalPiles} ต้น`;
       document.getElementById('stat-col').innerText = `${b.totalColF1} / ${b.totalColF2} ต้น`;
       document.getElementById('stat-beam').innerText = `${b.totalBeamLen.toFixed(2)} ม.`;
       document.getElementById('stat-slab').innerText = `${b.totalSlabCount} / ${b.totalRoofCount} / ${b.totalStairCount} ชุด`;
+      document.getElementById('stat-max-load').innerText = `${loadRes.maxFootingLoadT.toFixed(2)} ตัน`;
       document.getElementById('stat-conc').innerText = `${b.totalConc.toFixed(2)} ลบ.ม.`;
       document.getElementById('stat-rebar').innerText = `${Math.round(b.rebarTotal).toLocaleString()} กก.`;
 
@@ -1115,6 +1254,7 @@
 
     function exportCSV() {
       const b = calculateBOQ();
+      const { footingChecks } = cachedLoadResults;
       const rows = [
         ['รายการโครงสร้าง (RC Plan BOQ)', 'จำนวน / ปริมาณ', 'หน่วย', 'หมายเหตุ'],
         ['ฐานราก (Footing / Pile Cap)', b.totalFootings, 'ฐาน', `คอนกรีต ${b.concFooting.toFixed(2)} ลบ.ม.`],
@@ -1129,6 +1269,21 @@
         ['รวมคอนกรีตโครงสร้างทั้งหมด (Gross)', b.totalConc.toFixed(2), 'ลบ.ม.', 'คิดเต็มหน้าตัด'],
         ['รวมเหล็กเสริมประมาณการ (Rebar)', Math.round(b.rebarTotal), 'กก.', 'ประเมินตามอัตราส่วนมาตรฐาน']
       ];
+
+      if (footingChecks.length > 0) {
+        rows.push(['', '', '', '']);
+        rows.push(['สรุปน้ำหนักถ่ายลงฐานราก (Service Load DL+LL)', 'น้ำหนักลงฐาน (ตัน)', 'กำลังรับน้ำหนัก (ตัน)', 'สถานะ']);
+        footingChecks.forEach(fc => {
+          const gridPos = `${getGridLabelX(fc.footing.i)}${getGridLabelY(fc.footing.j)}`;
+          const desc = fc.pCount > 0 ? `${fc.footing.tag} กริด ${gridPos} (เข็ม ${fc.pCount} ต้น @${fc.unitCap}T)` : `${fc.footing.tag} กริด ${gridPos} (ฐานแผ่ qa=${fc.unitCap}T/m²)`;
+          rows.push([
+            desc,
+            fc.totalTon.toFixed(2),
+            fc.allowTon.toFixed(2),
+            fc.isOver ? `เกินกำลัง! (แนะนำ ${fc.pCount > 0 ? fc.recPiles + ' ต้น' : fc.recMinArea.toFixed(2) + ' m²'})` : 'ปลอดภัย (OK)'
+          ]);
+        });
+      }
 
       stairs.forEach((st, idx) => {
         const m = getStairMetrics(st);
@@ -1174,6 +1329,7 @@
         document.getElementById('footing-d').value = m.footD;
         document.getElementById('footing-piles').value = m.footPiles;
         document.getElementById('footing-pile-size').value = m.footPileSize;
+        document.getElementById('footing-cap').value = m.footCap || (parseInt(m.footPiles, 10) > 0 ? '20' : '8');
         updatePileInputsVisibility();
       }
       if (fl <= 2) {
@@ -1727,9 +1883,10 @@
           if (showLoadTransfer && showBeamOW) {
             const [, bd] = b.size.split('x').map(Number);
             const ow = Math.round(bw * bd * 2400);
+            const wTotal = ow + (b.floor === 3 ? 0 : loadWall);
             ctx.font = '10px monospace';
             ctx.fillStyle = '#64748b';
-            ctx.fillText(`OW=${ow} kg/m`, mx, my + 14);
+            ctx.fillText(`OW+Wall=${wTotal} kg/m`, mx, my + 14);
           }
         });
       }
@@ -1737,11 +1894,15 @@
       if (currentFloor === 0) {
         footings.forEach(f => {
           const { w, l } = getFootingDims(f);
+          const fc = cachedLoadResults.footingChecks.find(item => item.footing === f);
           const gx = xs[f.i], gy = ys[f.j];
           const wp = w * scale, lp = l * scale;
-          ctx.strokeStyle = isBW ? '#0f172a' : '#b45309';
-          ctx.lineWidth = 1.8;
-          ctx.fillStyle = isBW ? '#ffffff' : 'rgba(254, 243, 199, 0.6)';
+
+          ctx.strokeStyle = (fc && fc.isOver) ? '#dc2626' : (isBW ? '#0f172a' : '#b45309');
+          ctx.lineWidth = (fc && fc.isOver) ? 2.4 : 1.8;
+          ctx.fillStyle = (fc && fc.isOver)
+            ? 'rgba(254, 202, 202, 0.7)'
+            : (isBW ? '#ffffff' : 'rgba(254, 243, 199, 0.6)');
           ctx.fillRect(gx - wp / 2, gy - lp / 2, wp, lp);
           ctx.strokeRect(gx - wp / 2, gy - lp / 2, wp, lp);
 
@@ -1756,6 +1917,12 @@
           ctx.font = 'bold 11px sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(`${f.tag} (${w.toFixed(2)}x${l.toFixed(2)})`, gx, gy + lp / 2 + 13);
+
+          if (fc && showLoadTransfer) {
+            ctx.font = 'bold 10px monospace';
+            ctx.fillStyle = fc.isOver ? '#dc2626' : '#047857';
+            ctx.fillText(`P=${fc.totalTon.toFixed(1)}/${fc.allowTon.toFixed(1)}T${fc.isOver ? ' เกิน!' : ''}`, gx, gy + lp / 2 + 25);
+          }
         });
       }
 
@@ -1763,6 +1930,7 @@
         columns.filter(c => c.floor === currentFloor).forEach(c => {
           const { w, l } = getColDims(c);
           const sl = analyzeColumnSlenderness(c);
+          const colKg = cachedLoadResults.colLoads[`${c.floor}_${c.i}_${c.j}`] || 0;
           const gx = xs[c.i], gy = ys[c.j];
           const wp = Math.max(8, w * scale), lp = Math.max(8, l * scale);
 
@@ -1774,7 +1942,8 @@
           ctx.fillText(`${c.tag}${sl.isSlender ? ' [เสายาว!]' : ''}`, gx + wp / 2 + 4, gy - 4);
           ctx.font = '9px monospace';
           ctx.fillStyle = sl.isSlender ? '#b91c1c' : '#475569';
-          ctx.fillText(`kLu/r=${sl.slenderness.toFixed(1)}`, gx + wp / 2 + 4, gy + 7);
+          const loadTxt = showLoadTransfer ? ` | P=${(colKg / 1000).toFixed(1)}T` : '';
+          ctx.fillText(`kLu/r=${sl.slenderness.toFixed(1)}${loadTxt}`, gx + wp / 2 + 4, gy + 7);
         });
       }
 
