@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RC Plan Pro v6.2 — โปรแกรมเขียนแบบโครงสร้าง คสล. 2D/3D & BOQ</title>
+  <title>RC Plan Pro v6.3 — โปรแกรมเขียนแบบโครงสร้าง คสล. 2D/3D & BOQ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @media print {
@@ -26,7 +26,7 @@
   <!-- Top Navbar -->
   <header class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between shadow-md shrink-0">
     <div class="flex items-center gap-3">
-      <div class="bg-blue-600 text-white font-black px-2.5 py-1 rounded text-sm tracking-wide">RC PLAN v6.2</div>
+      <div class="bg-blue-600 text-white font-black px-2.5 py-1 rounded text-sm tracking-wide">RC PLAN v6.3</div>
       <h1 class="font-bold text-sm md:text-base hidden sm:block">ระบบเขียนแบบโครงสร้าง คสล. 2D / 3D & ถอดปริมาณ BOQ</h1>
       <span id="stage-badge" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-semibold px-2.5 py-0.5 rounded-full">ฐานราก/ตอม่อ</span>
     </div>
@@ -150,6 +150,13 @@
           <div><label class="text-[10px] text-slate-500">กว้าง (ม.)</label><input id="col-w" type="number" step="0.05" value="0.25" onchange="saveFloorMemory()" class="w-full border rounded px-1.5 py-1 font-mono" /></div>
           <div><label class="text-[10px] text-slate-500">ลึก (ม.)</label><input id="col-l" type="number" step="0.05" value="0.25" onchange="saveFloorMemory()" class="w-full border rounded px-1.5 py-1 font-mono" /></div>
           <div><label class="text-[10px] text-slate-500">สูง H (ม.)</label><input id="col-h" type="number" step="0.10" value="1.20" onchange="saveFloorMemory()" class="w-full border rounded px-1.5 py-1 font-mono" /></div>
+        </div>
+        <div class="flex items-center justify-between pt-0.5">
+          <span class="text-[10px] font-semibold text-slate-600">ลักษณะการเซด้านข้าง:</span>
+          <select id="frame-sway-mode" onchange="saveLoadSettings()" class="border border-slate-300 rounded px-1.5 py-0.5 text-[10px] bg-slate-50 font-semibold text-slate-700">
+            <option value="nonsway">ไม่เซด้านข้าง (Non-Sway: kLu/r ≤ 40)</option>
+            <option value="sway">เซด้านข้างได้ (Sway: kLu/r ≤ 22)</option>
+          </select>
         </div>
       </div>
 
@@ -316,9 +323,9 @@
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1 text-[11px] text-slate-600 leading-relaxed">
-        <div class="font-bold text-slate-800">💡 สัญลักษณ์พื้นบนแบบแปลน</div>
-        <p>• <b>ลูกศร 2 หัว (↔):</b> พื้นทางเดียว (1-Way) ชี้ตามด้านสั้น $L_x$ (ทิศเหล็กเสริมหลัก)</p>
-        <p>• <b>เส้นทแยงมุม (✕):</b> พื้นสองทาง (2-Way) เสริมเหล็กและเหล็กคอม้าสลับทั้ง 2 ทิศทาง</p>
+        <div class="font-bold text-slate-800">💡 เกณฑ์ออกแบบเสา &amp; พื้น (ACI 318)</div>
+        <p>• <b>เสาสั้น vs เสายาว:</b> เช็กค่าความชะลูด <b>kLu/r</b> (r = 0.30b) หากเกิน <b>22</b> (Sway) หรือ <b>40</b> (Non-Sway) ถือเป็นเสายาว ต้องคิดผล P-Delta</p>
+        <p>• <b>เหล็กเสริมเสา:</b> ควรอยู่ในช่วง <b>1%–8%</b> (แนะนำหน้างาน 1.5%–3.5% เพื่อไม่ให้แน่นจุดต่อ)</p>
         <p>• <b>เหล็กเสริมพื้น:</b> เหล็กหลักและเหล็กกันร้าวต้องมีขนาด <b>≥ Ø8 มม.</b></p>
       </div>
 
@@ -356,6 +363,7 @@
 
     let showLoadTransfer = true;
     let showBeamOW = true;
+    let frameSwayMode = 'nonsway';
     let loadSDL = 100;
     let loadLL = 200;
 
@@ -441,6 +449,31 @@
     function getConcretePattern(key) {
       if (!patternCache[key]) patternCache[key] = ctx.createPattern(CONCRETE_TEX[key] || CONCRETE_TEX.structural, 'repeat');
       return patternCache[key];
+    }
+
+    // วิเคราะห์พฤติกรรมเสาสั้น vs เสายาว (ACI 318: kLu / r)
+    function analyzeColumnSlenderness(c) {
+      const { w, l, h } = getColDims(c);
+      const minDim = Math.min(w, l);
+      const r = 0.30 * minDim; // รัศมีไจเรชั่นสำหรับเสาสี่เหลี่ยมตาม ACI 318
+      const k = 1.0;
+
+      // หาความลึกคานที่หัวเสา (ชั้นถัดไป) เพื่อหักเป็นความยาวสุทธิ Lu
+      const topBeams = beams.filter(b => b.floor === c.floor + 1 &&
+        ((b.start.i === c.i && b.start.j === c.j) || (b.end.i === c.i && b.end.j === c.j)));
+      let maxBeamDepth = 0;
+      topBeams.forEach(b => {
+        const [, bd] = b.size.split('x').map(Number);
+        if (bd > maxBeamDepth) maxBeamDepth = bd;
+      });
+
+      const lu = Math.max(0.30, h - maxBeamDepth);
+      const slenderness = (k * lu) / Math.max(r, 0.01);
+      const limit = frameSwayMode === 'sway' ? 22 : 40;
+      const isSlender = slenderness > limit;
+      const recMinSize = Math.ceil(((k * lu) / (0.30 * limit)) * 20) / 20; // ปัดขึ้นทีละ 5 ซม.
+
+      return { minDim, r, lu, slenderness, limit, isSlender, recMinSize };
     }
 
     function analyzeSlabBehavior(s) {
@@ -550,10 +583,11 @@
     function saveLoadSettings() {
       showLoadTransfer = document.getElementById('show-load-transfer').checked;
       showBeamOW = document.getElementById('show-beam-ow').checked;
+      frameSwayMode = document.getElementById('frame-sway-mode').value || 'nonsway';
       loadSDL = Math.max(0, parseFloat(document.getElementById('load-sdl').value) || 0);
       loadLL = Math.max(0, parseFloat(document.getElementById('load-ll').value) || 0);
       saveState();
-      draw();
+      updateAll();
     }
 
     function printBlueprint() {
@@ -793,7 +827,7 @@
 
     function loadState() {
       try {
-        const saved = localStorage.getItem('rc_plan_ultimate_v62') || localStorage.getItem('rc_plan_ultimate_v61') || localStorage.getItem('rc_plan_ultimate_v60');
+        const saved = localStorage.getItem('rc_plan_ultimate_v63') || localStorage.getItem('rc_plan_ultimate_v62') || localStorage.getItem('rc_plan_ultimate_v61');
         if (saved) {
           const d = JSON.parse(saved);
           gridX = d.gridX || gridX; gridY = d.gridY || gridY;
@@ -803,6 +837,7 @@
           stairs = (d.stairs || []).map(st => ({ soffitType: 'flat', riserCm: 17.5, treadCm: 25.0, landingD: st.waist || 0.15, ...st }));
           if (typeof d.showLoadTransfer === 'boolean') showLoadTransfer = d.showLoadTransfer;
           if (typeof d.showBeamOW === 'boolean') showBeamOW = d.showBeamOW;
+          if (d.frameSwayMode) frameSwayMode = d.frameSwayMode;
           if (typeof d.loadSDL === 'number') loadSDL = d.loadSDL;
           if (typeof d.loadLL === 'number') loadLL = d.loadLL;
           if (d.stairPresetMemory) stairPresetMemory = { ...stairPresetMemory, ...d.stairPresetMemory };
@@ -811,6 +846,7 @@
       } catch (e) {}
       document.getElementById('show-load-transfer').checked = showLoadTransfer;
       document.getElementById('show-beam-ow').checked = showBeamOW;
+      document.getElementById('frame-sway-mode').value = frameSwayMode;
       document.getElementById('load-sdl').value = loadSDL;
       document.getElementById('load-ll').value = loadLL;
       const body = document.getElementById('load-settings-body');
@@ -821,9 +857,9 @@
 
     function saveState() {
       try {
-        localStorage.setItem('rc_plan_ultimate_v62', JSON.stringify({
+        localStorage.setItem('rc_plan_ultimate_v63', JSON.stringify({
           gridX, gridY, footings, columns, beams, slabs, stairs, floorMemory, stairPresetMemory,
-          showLoadTransfer, showBeamOW, loadSDL, loadLL
+          showLoadTransfer, showBeamOW, frameSwayMode, loadSDL, loadLL
         }));
       } catch (e) {}
     }
@@ -917,6 +953,25 @@
       const box = document.getElementById('eng-warnings');
       const msgs = [];
 
+      // 1. ตรวจสอบความชะลูดของเสา (เสาสั้น vs เสายาว ตาม ACI 318)
+      columns.forEach(c => {
+        const sl = analyzeColumnSlenderness(c);
+        const gridPos = `${getGridLabelX(c.i)}${getGridLabelY(c.j)}`;
+        const flName = c.floor === 0 ? 'ตอม่อ' : `ชั้น ${c.floor}`;
+        if (sl.isSlender) {
+          msgs.push(`เสา <b>${c.tag}</b> (${flName} กริด ${gridPos}): ค่า <b>kLu/r = ${sl.slenderness.toFixed(1)} (&gt; ${sl.limit})</b> เป็น<b>เสายาว (Slender Column)</b> ต้องคิดผล P-Delta หรือขยายหน้าตัดเป็น ≥ <b>${sl.recMinSize.toFixed(2)} ม.</b>`);
+        }
+      });
+
+      // 2. ตรวจสอบเสาต่อเนื่องในแนวดิ่ง
+      columns.filter(c => c.floor >= 1).forEach(c => {
+        const hasSupport = columns.some(below => below.floor === c.floor - 1 && below.i === c.i && below.j === c.j);
+        if (!hasSupport) {
+          msgs.push(`เสาชั้น ${c.floor} ที่กริด <b>${getGridLabelX(c.i)}${getGridLabelY(c.j)}</b> ไม่มีเสาชั้นล่างรับตรงตำแหน่ง (ตรวจสอบคานถ่ายน้ำหนัก)`);
+        }
+      });
+
+      // 3. ตรวจสอบความลึกคาน
       beams.forEach(b => {
         const [, bd] = b.size.split('x').map(Number);
         if (b.length > 0 && bd < b.length / 18) {
@@ -924,6 +979,7 @@
         }
       });
 
+      // 4. ตรวจสอบพฤติกรรมพื้น 1-Way vs 2-Way และความหนา
       slabs.forEach(s => {
         if (s.mode === 'roof') return;
         const { lx, ly, ratio, effectiveMode } = analyzeSlabBehavior(s);
@@ -945,6 +1001,7 @@
         }
       });
 
+      // 5. ตรวจสอบบันได
       stairs.forEach((st, idx) => {
         const m = getStairMetrics(st);
         const bay = `${getGridLabelX(st.i)}-${getGridLabelX(st.i + 1)}/${getGridLabelY(st.j)}-${getGridLabelY(st.j + 1)}`;
@@ -959,17 +1016,10 @@
         }
       });
 
-      columns.filter(c => c.floor >= 1).forEach(c => {
-        const hasSupport = columns.some(below => below.floor === c.floor - 1 && below.i === c.i && below.j === c.j);
-        if (!hasSupport) {
-          msgs.push(`เสาชั้น ${c.floor} ที่กริด <b>${getGridLabelX(c.i)}${getGridLabelY(c.j)}</b> ไม่มีเสาชั้นล่างรับตรงตำแหน่ง (ตรวจสอบคานถ่ายน้ำหนัก)`);
-        }
-      });
-
-      const rebarRuleNote = `<div class="bg-blue-50 border border-blue-200 rounded-lg p-2 text-blue-900 leading-snug">📌 <b>ข้อกำหนดเหล็กเสริมพื้น:</b> เหล็กเสริมหลักและเหล็กกันร้าวต้องมีขนาด <b>ไม่น้อยกว่า Ø8 มม.</b> (1-Way เสริมคอม้าสลับด้านสั้น / 2-Way เสริมคอม้าสลับทั้ง 2 ด้าน)</div>`;
+      const rebarRuleNote = `<div class="bg-blue-50 border border-blue-200 rounded-lg p-2 text-blue-900 leading-snug">📌 <b>ข้อกำหนดเหล็กเสริม:</b> เสาใช้เหล็ก <b>1%–8%</b> (Strong Column–Weak Beam) | พื้นใช้เหล็กหลัก/กันร้าว <b>≥ Ø8 มม.</b></div>`;
 
       if (msgs.length === 0) {
-        box.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-emerald-800 font-medium">✓ โครงสร้างเบื้องต้นปกติ สัดส่วนปลอดภัย</div>` + rebarRuleNote;
+        box.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-emerald-800 font-medium">✓ โครงสร้างเบื้องต้นปกติ (เสาสั้น &amp; สัดส่วนปลอดภัย)</div>` + rebarRuleNote;
       } else {
         box.innerHTML = msgs.map(m => `<div class="bg-amber-50 border border-amber-300 rounded-lg p-2 text-amber-900 leading-snug">⚠ ${m}</div>`).join('') + rebarRuleNote;
       }
@@ -1712,13 +1762,19 @@
       if (currentFloor <= 2) {
         columns.filter(c => c.floor === currentFloor).forEach(c => {
           const { w, l } = getColDims(c);
+          const sl = analyzeColumnSlenderness(c);
           const gx = xs[c.i], gy = ys[c.j];
           const wp = Math.max(8, w * scale), lp = Math.max(8, l * scale);
-          ctx.fillStyle = '#0f172a';
+
+          ctx.fillStyle = sl.isSlender ? '#dc2626' : '#0f172a';
           ctx.fillRect(gx - wp / 2, gy - lp / 2, wp, lp);
-          ctx.font = 'bold 11px sans-serif';
+
+          ctx.font = 'bold 10px sans-serif';
           ctx.textAlign = 'left';
-          ctx.fillText(`${c.tag}`, gx + wp / 2 + 4, gy - 4);
+          ctx.fillText(`${c.tag}${sl.isSlender ? ' [เสายาว!]' : ''}`, gx + wp / 2 + 4, gy - 4);
+          ctx.font = '9px monospace';
+          ctx.fillStyle = sl.isSlender ? '#b91c1c' : '#475569';
+          ctx.fillText(`kLu/r=${sl.slenderness.toFixed(1)}`, gx + wp / 2 + 4, gy + 7);
         });
       }
 
