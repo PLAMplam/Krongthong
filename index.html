@@ -185,24 +185,31 @@
           <button onclick="fillAllSlabsCurrentFloor()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg font-bold text-xs whitespace-nowrap">ปูเต็มชั้น</button>
         </div>
         <select id="slab-type" onchange="onSlabPresetChange()" class="w-full border border-slate-300 rounded-lg px-2 py-1 text-xs font-medium">
-          <option value="S1|0.10|rgba(167,243,208,0.35)|#065f46|auto|0.00">S1 พื้นหล่อในที่ (หนา 10 ซม. - เช็ค Ly/Lx อัตโนมัติ)</option>
-          <option value="S1-1W|0.10|rgba(167,243,208,0.35)|#065f46|1way|0.00">S1-1W พื้นทางเดียว One-Way (หนา 10 ซม.)</option>
-          <option value="S1-2W|0.10|rgba(167,243,208,0.35)|#065f46|2way|0.00">S1-2W พื้นสองทาง Two-Way (หนา 10 ซม.)</option>
-          <option value="S2|0.12|rgba(147,197,253,0.35)|#1e40af|auto|-0.05">S2 พื้นห้องน้ำ/ระเบียง (หนา 12 ซม. ลดระดับ -0.05)</option>
-          <option value="GS|0.10|rgba(203,213,225,0.45)|#334155|sog|0.00">GS พื้นวางบนดิน Slab on Ground (10 ซม.)</option>
-          <option value="SP|0.05|rgba(253,230,138,0.40)|#92400e|precast|0.00">SP พื้นสำเร็จรูป + Topping (5+5 ซม.)</option>
+          <option value="S1|0.10|rgba(167,243,208,0.35)|#065f46|auto|0.00">S1 พื้นหล่อในที่ (เช็ค Ly/Lx อัตโนมัติ)</option>
+          <option value="S1-1W|0.10|rgba(167,243,208,0.35)|#065f46|1way|0.00">S1-1W พื้นทางเดียว One-Way</option>
+          <option value="S1-2W|0.10|rgba(167,243,208,0.35)|#065f46|2way|0.00">S1-2W พื้นสองทาง Two-Way</option>
+          <option value="S2|0.12|rgba(147,197,253,0.35)|#1e40af|auto|-0.05">S2 พื้นห้องน้ำ/ระเบียง (ลดระดับ -0.05)</option>
+          <option value="GS|0.10|rgba(203,213,225,0.45)|#334155|sog|0.00">GS พื้นวางบนดิน Slab on Ground</option>
+          <option value="SP|0.05|rgba(253,230,138,0.40)|#92400e|precast|0.00">SP พื้นสำเร็จรูป + Topping</option>
           <option value="RF|0.00|rgba(251,146,60,0.30)|#9a3412|roof|0.00">RF โครงหลังคาเหล็ก (Roof)</option>
         </select>
-        <div class="grid grid-cols-2 gap-1.5">
+        <div class="grid grid-cols-3 gap-1.5">
           <div>
-            <label class="text-[10px] text-slate-500">ทิศทางเหล็กหลัก / แผ่น</label>
-            <select id="slab-dir" onchange="saveFloorMemory()" class="w-full border rounded px-1.5 py-1">
-              <option value="auto">อัตโนมัติ (ด้านสั้น Lx)</option>
-              <option value="x">ตามแนวแกน X</option>
-              <option value="y">ตามแนวแกน Y</option>
+            <label class="text-[10px] text-slate-500 font-semibold text-blue-700">หนา t (ม.)</label>
+            <input id="slab-thick" type="number" step="0.01" min="0.00" max="1.00" value="0.10" onchange="saveFloorMemory()" class="w-full border border-blue-300 rounded px-1.5 py-1 font-mono font-bold text-slate-900 bg-blue-50/40" />
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-500">ทิศเหล็กหลัก</label>
+            <select id="slab-dir" onchange="saveFloorMemory()" class="w-full border rounded px-1 py-1">
+              <option value="auto">ด้านสั้น Lx</option>
+              <option value="x">แกน X</option>
+              <option value="y">แกน Y</option>
             </select>
           </div>
-          <div><label class="text-[10px] text-slate-500">ระดับลด/เพิ่ม (ม.)</label><input id="slab-elev" type="number" step="0.05" value="0.00" onchange="saveFloorMemory()" class="w-full border rounded px-1.5 py-1 font-mono" /></div>
+          <div>
+            <label class="text-[10px] text-slate-500">ระดับ (ม.)</label>
+            <input id="slab-elev" type="number" step="0.05" value="0.00" onchange="saveFloorMemory()" class="w-full border rounded px-1.5 py-1 font-mono" />
+          </div>
         </div>
         <div class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-[10px] text-slate-600 leading-snug">
           <b>เกณฑ์วิศวกรรมพื้น คสล.:</b><br/>
@@ -370,16 +377,16 @@
       1: {
         colSel: 'C1|0.20|0.20|3.20', colW: '0.20', colL: '0.20', colH: '3.20',
         beamSel: 'GB|0.20|0.50|#7c3aed|0.00', beamW: '0.20', beamD: '0.50', beamElev: '0.00',
-        slabSel: 'S1|0.10|rgba(167,243,208,0.35)|#065f46|auto|0.00', slabDir: 'auto', slabElev: '0.00'
+        slabSel: 'S1|0.10|rgba(167,243,208,0.35)|#065f46|auto|0.00', slabThick: '0.10', slabDir: 'auto', slabElev: '0.00'
       },
       2: {
         colSel: 'C1|0.20|0.20|3.20', colW: '0.20', colL: '0.20', colH: '3.20',
         beamSel: 'B1|0.20|0.40|#2563eb|0.00', beamW: '0.20', beamD: '0.40', beamElev: '0.00',
-        slabSel: 'SP|0.05|rgba(253,230,138,0.40)|#92400e|precast|0.00', slabDir: 'auto', slabElev: '0.00'
+        slabSel: 'SP|0.05|rgba(253,230,138,0.40)|#92400e|precast|0.00', slabThick: '0.05', slabDir: 'auto', slabElev: '0.00'
       },
       3: {
         beamSel: 'RB|0.15|0.30|#db2777|0.00', beamW: '0.15', beamD: '0.30', beamElev: '0.00',
-        slabSel: 'RF|0.00|rgba(251,146,60,0.30)|#9a3412|roof|0.00', slabDir: 'auto', slabElev: '0.00'
+        slabSel: 'RF|0.00|rgba(251,146,60,0.30)|#9a3412|roof|0.00', slabThick: '0.00', slabDir: 'auto', slabElev: '0.00'
       }
     };
 
@@ -436,7 +443,6 @@
       return patternCache[key];
     }
 
-    // วิเคราะห์พฤติกรรมพื้นตามเกณฑ์วิศวกรรม (Ly / Lx)
     function analyzeSlabBehavior(s) {
       const lx = Math.min(s.w, s.h);
       const ly = Math.max(s.w, s.h);
@@ -505,20 +511,27 @@
       return stairs.some(st => st.floor === floor - 1 && st.i === i && st.j === j);
     }
 
+    function getSelectedSlabSpec() {
+      const [tag, defThickStr, fill, textCol, modeRaw, defElev] = document.getElementById('slab-type').value.split('|');
+      const mode = modeRaw || 'auto';
+      const thickInput = parseFloat(document.getElementById('slab-thick').value);
+      const thick = mode === 'roof' ? 0 : (!isNaN(thickInput) && thickInput >= 0.03 ? thickInput : (parseFloat(defThickStr) || 0.10));
+      const customDir = document.getElementById('slab-dir').value;
+      const elevParsed = parseFloat(document.getElementById('slab-elev').value);
+      const elevOffset = !isNaN(elevParsed) ? elevParsed : (parseFloat(defElev) || 0);
+      return { tag, thick, fill, textCol, mode, customDir, elevOffset };
+    }
+
     function fillAllSlabsCurrentFloor() {
       if (currentFloor < 1) { alert('กรุณาเลือกชั้น 1, ชั้น 2 หรือหลังคาก่อนครับ'); return; }
       pushHistory();
-      const [tag, thickStr, fill, textCol, modeRaw] = document.getElementById('slab-type').value.split('|');
-      const thick = parseFloat(thickStr);
-      const mode = modeRaw || 'auto';
-      const customDir = document.getElementById('slab-dir').value;
-      const elevOffset = parseFloat(document.getElementById('slab-elev').value) || 0;
+      const spec = getSelectedSlabSpec();
 
       slabs = slabs.filter(s => s.floor !== currentFloor);
       for (let i = 0; i < gridX.length; i++) {
         for (let j = 0; j < gridY.length; j++) {
           if (hasVoidAt(currentFloor, i, j)) continue;
-          slabs.push({ floor: currentFloor, i, j, w: gridX[i], h: gridY[j], tag, thick, fill, textCol, mode, customDir, elevOffset });
+          slabs.push({ floor: currentFloor, i, j, w: gridX[i], h: gridY[j], ...spec });
         }
       }
       saveState();
@@ -557,6 +570,18 @@
 
     function onPileCountChange() { updatePileInputsVisibility(); saveFloorMemory(); }
 
+    function updateSlabThickInputState() {
+      const [, , , , modeRaw] = document.getElementById('slab-type').value.split('|');
+      const thickEl = document.getElementById('slab-thick');
+      if (modeRaw === 'roof') {
+        thickEl.disabled = true;
+        thickEl.classList.add('opacity-50');
+      } else {
+        thickEl.disabled = false;
+        thickEl.classList.remove('opacity-50');
+      }
+    }
+
     function saveFloorMemory() {
       const m = floorMemory[currentFloor];
       if (!m) return;
@@ -580,6 +605,7 @@
         m.beamD = document.getElementById('beam-depth').value;
         m.beamElev = document.getElementById('beam-elev').value;
         m.slabSel = document.getElementById('slab-type').value;
+        m.slabThick = document.getElementById('slab-thick').value;
         m.slabDir = document.getElementById('slab-dir').value;
         m.slabElev = document.getElementById('slab-elev').value;
       }
@@ -678,8 +704,10 @@
     }
 
     function onSlabPresetChange() {
-      const [, , , , , defElev] = document.getElementById('slab-type').value.split('|');
+      const [, defThick, , , , defElev] = document.getElementById('slab-type').value.split('|');
+      document.getElementById('slab-thick').value = defThick || '0.10';
       document.getElementById('slab-elev').value = defElev || '0.00';
+      updateSlabThickInputState();
       saveFloorMemory();
     }
 
@@ -901,7 +929,6 @@
         const { lx, ly, ratio, effectiveMode } = analyzeSlabBehavior(s);
         const bayName = `${getGridLabelX(s.i)}-${getGridLabelX(s.i + 1)}/${getGridLabelY(s.j)}-${getGridLabelY(s.j + 1)}`;
 
-        // ตรวจสอบความประหยัดตามเกณฑ์ Ly/Lx
         if (s.mode === '2way' && ratio >= 2.0) {
           msgs.push(`พื้น <b>${s.tag}</b> ชั้น ${s.floor} (${bayName}): มีค่า Ly/Lx = <b>${ratio.toFixed(2)} (≥ 2)</b> ควรออกแบบเป็น <b>พื้นทางเดียว (1-Way)</b> จะประหยัดกว่า`);
         } else if (s.mode === '1way' && ratio < 2.0) {
@@ -1111,8 +1138,11 @@
         document.getElementById('beam-depth').value = m.beamD;
         document.getElementById('beam-elev').value = m.beamElev;
         document.getElementById('slab-type').value = m.slabSel;
+        const [, defThick] = (m.slabSel || 'S1|0.10').split('|');
+        document.getElementById('slab-thick').value = m.slabThick || defThick || '0.10';
         document.getElementById('slab-dir').value = m.slabDir;
         document.getElementById('slab-elev').value = m.slabElev;
+        updateSlabThickInputState();
       }
     }
 
@@ -1305,14 +1335,10 @@
             return;
           }
           pushHistory();
-          const [tag, thickStr, fill, textCol, modeRaw] = document.getElementById('slab-type').value.split('|');
-          const thick = parseFloat(thickStr);
-          const mode = modeRaw || 'auto';
-          const customDir = document.getElementById('slab-dir').value;
-          const elevOffset = parseFloat(document.getElementById('slab-elev').value) || 0;
+          const spec = getSelectedSlabSpec();
           const idx = slabs.findIndex(s => s.floor === currentFloor && s.i === bayI && s.j === bayJ);
           if (idx >= 0) slabs.splice(idx, 1);
-          slabs.push({ floor: currentFloor, i: bayI, j: bayJ, w: gridX[bayI], h: gridY[bayJ], tag, thick, fill, textCol, mode, customDir, elevOffset });
+          slabs.push({ floor: currentFloor, i: bayI, j: bayJ, w: gridX[bayI], h: gridY[bayJ], ...spec });
           saveState(); updateAll();
         } else if (currentTool === 'stair' && (currentFloor === 1 || currentFloor === 2)) {
           pushHistory();
@@ -1384,7 +1410,6 @@
       draw();
     }, { passive: false });
 
-    // วาดสัญลักษณ์บนแบบแปลนพื้น (ลูกศร 1-Way ตามด้านสั้น / กากบาท 2-Way / เส้นแบ่งโหลด)
     function drawSlabSymbols2D(s, x0, y0, wPx, hPx, isBW) {
       if (s.mode === 'roof') return;
       const { effectiveMode, shortAxis } = analyzeSlabBehavior(s);
@@ -1394,7 +1419,6 @@
 
       ctx.save();
       if (effectiveMode === '2way') {
-        // สัญลักษณ์พื้นสองทาง (Two-Way): เส้นกากบาททแยงมุม
         ctx.strokeStyle = isBW ? 'rgba(15, 23, 42, 0.35)' : 'rgba(30, 64, 175, 0.35)';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
@@ -1402,7 +1426,6 @@
         ctx.moveTo(x0 + wPx - pad, y0 + pad); ctx.lineTo(x0 + pad, y0 + hPx - pad);
         ctx.stroke();
 
-        // เส้นแบ่งการถ่ายน้ำหนัก (Yield Line / Tributary Envelope 45 องศา) เมื่อเปิดแสดงน้ำหนักบรรทุก
         if (showLoadTransfer) {
           ctx.strokeStyle = isBW ? 'rgba(100, 116, 139, 0.45)' : 'rgba(219, 39, 119, 0.45)';
           ctx.setLineDash([4, 3]);
@@ -1417,7 +1440,6 @@
           ctx.setLineDash([]);
         }
       } else if (effectiveMode === '1way' || effectiveMode === 'precast') {
-        // สัญลักษณ์พื้นทางเดียว (One-Way): ลูกศร 2 หัวชี้ตามด้านสั้น Lx (ทิศเหล็กเสริมหลัก)
         ctx.strokeStyle = isBW ? '#0f172a' : '#be185d';
         ctx.fillStyle = isBW ? '#0f172a' : '#be185d';
         ctx.lineWidth = 1.5;
@@ -1425,12 +1447,10 @@
         const head = 6;
 
         if (shortAxis === 'x') {
-          // ลูกศรแนวนอน (ด้านสั้น X)
           const xL = cx - arrLen, xR = cx + arrLen;
           const yLine = cy - 18;
           ctx.beginPath();
           ctx.moveTo(xL, yLine); ctx.lineTo(xR, yLine);
-          // หัวลูกศรซ้าย-ขวา
           ctx.moveTo(xL + head, yLine - 4); ctx.lineTo(xL, yLine); ctx.lineTo(xL + head, yLine + 4);
           ctx.moveTo(xR - head, yLine - 4); ctx.lineTo(xR, yLine); ctx.lineTo(xR - head, yLine + 4);
           ctx.stroke();
@@ -1442,7 +1462,6 @@
             ctx.setLineDash([]);
           }
         } else {
-          // ลูกศรแนวตั้ง (ด้านสั้น Y)
           const yT = cy - arrLen, yB = cy + arrLen;
           const xLine = cx - Math.min(wPx * 0.32, 55);
           ctx.beginPath();
@@ -1601,7 +1620,6 @@
           ctx.fillStyle = isBW ? '#f1f5f9' : s.fill;
           ctx.fillRect(x0 + 3, y0 + 3, wPx - 6, hPx - 6);
 
-          // วาดสัญลักษณ์ 1-Way / 2-Way และเส้นแบ่งน้ำหนัก
           drawSlabSymbols2D(s, x0, y0, wPx, hPx, isBW);
 
           const { ratio, effectiveMode } = analyzeSlabBehavior(s);
@@ -1613,7 +1631,8 @@
           ctx.fillStyle = isBW ? '#0f172a' : s.textCol;
           ctx.font = 'bold 11px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(`${s.tag} [${modeLabel}] t=${(s.thick * 100).toFixed(0)}ซม. ${formatElev(s.elevOffset)}`, x0 + wPx / 2, y0 + hPx / 2 - 2);
+          const thickText = s.mode === 'roof' ? '' : ` t=${(s.thick * 100).toFixed(0)}ซม.`;
+          ctx.fillText(`${s.tag} [${modeLabel}]${thickText} ${formatElev(s.elevOffset)}`, x0 + wPx / 2, y0 + hPx / 2 - 2);
 
           if (showLoadTransfer && s.mode !== 'roof') {
             const dl = (s.thick * 2400) + loadSDL;
