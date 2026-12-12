@@ -8,7 +8,14 @@
   <style>
     @media print {
       body * { visibility: hidden; }
-      #canvas-container, #planCanvas { visibility: visible !important; position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; border: none !important; box-shadow: none !important; }
+      #canvas-container, #planCanvas {
+        visibility: visible !important;
+        position: fixed;
+        left: 0; top: 0;
+        width: 100vw; height: 100vh;
+        border: none !important;
+        box-shadow: none !important;
+      }
     }
     #planCanvas.mode-3d { cursor: grab; touch-action: none; }
     #planCanvas.mode-3d:active { cursor: grabbing; }
@@ -25,13 +32,11 @@
     </div>
 
     <div class="flex items-center gap-2 flex-wrap">
-      <!-- 2D / 3D Toggle -->
       <div class="bg-slate-800 p-1 rounded-lg flex items-center text-xs">
         <button id="btn-view-2d" onclick="setViewMode('2d')" class="px-3 py-1 rounded-md bg-blue-600 text-white font-medium transition">2D แปลน</button>
         <button id="btn-view-3d" onclick="setViewMode('3d')" class="px-3 py-1 rounded-md text-slate-300 hover:text-white font-medium transition">3D โมเดล</button>
       </div>
 
-      <!-- Line Style Toggle -->
       <div class="bg-slate-800 p-1 rounded-lg flex items-center text-xs">
         <button id="btn-style-bw" onclick="setLineStyle('bw')" class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-900 font-bold transition">ขาว-ดำ</button>
         <button id="btn-style-color" onclick="setLineStyle('color')" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white font-medium transition">สี</button>
@@ -49,7 +54,6 @@
     <!-- Left Control Sidebar -->
     <aside class="w-80 bg-white border-r border-slate-200 flex flex-col overflow-y-auto shrink-0 p-3 space-y-3 text-xs">
 
-      <!-- Floor Selector & Quick Actions -->
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
         <div class="flex items-center justify-between">
           <label class="font-bold text-slate-700">ระดับชั้นทำงาน (Floor Level)</label>
@@ -67,7 +71,6 @@
         </div>
       </div>
 
-      <!-- Grid Line Controls -->
       <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-2.5 space-y-2">
         <div class="flex items-center justify-between">
           <span class="font-bold text-blue-900">ระยะช่วงเสา (Grid Span - ม.)</span>
@@ -94,7 +97,7 @@
         </div>
       </div>
 
-      <!-- Tool 1: Footing -->
+      <!-- Footing -->
       <div id="footing-panel" class="border border-slate-200 rounded-xl p-2.5 space-y-2 bg-white">
         <button id="tool-footing" onclick="setTool('footing')" class="tool-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm font-bold bg-blue-600 text-white border border-blue-700 shadow-sm">
           <span>🧱 ฐานราก (Footing / Pile Cap)</span>
@@ -131,7 +134,7 @@
         </div>
       </div>
 
-      <!-- Tool 2: Column -->
+      <!-- Column -->
       <div id="column-panel" class="border border-slate-200 rounded-xl p-2.5 space-y-2 bg-white">
         <button id="tool-column" onclick="setTool('column')" class="tool-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 border border-transparent">
           <span id="col-tool-label">🏛️ เสาตอม่อ (Pedestal)</span>
@@ -150,7 +153,7 @@
         </div>
       </div>
 
-      <!-- Tool 3: Beam -->
+      <!-- Beam -->
       <div id="beam-panel" class="border border-slate-200 rounded-xl p-2.5 space-y-2 bg-white opacity-40 pointer-events-none">
         <button id="tool-beam" onclick="setTool('beam')" class="tool-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 border border-transparent">
           <span id="beam-tool-label">📏 คานคอดิน (GB)</span>
@@ -173,7 +176,7 @@
         </div>
       </div>
 
-      <!-- Tool 4: Slab -->
+      <!-- Slab -->
       <div id="slab-panel" class="border border-slate-200 rounded-xl p-2.5 space-y-2 bg-white opacity-40 pointer-events-none">
         <div class="flex items-center justify-between gap-1">
           <button id="tool-slab" onclick="setTool('slab')" class="tool-btn flex-1 flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 border border-transparent">
@@ -201,7 +204,7 @@
         </div>
       </div>
 
-      <!-- Tool 5: U-Stair -->
+      <!-- U-Stair -->
       <div id="stair-panel" class="border border-purple-200 rounded-xl p-2.5 space-y-2 bg-purple-50/40 opacity-40 pointer-events-none">
         <button id="tool-stair" onclick="setTool('stair')" class="tool-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 border border-transparent">
           <span>🪜 บันไดตัว U (U-Stair)</span>
@@ -258,12 +261,12 @@
 
     </aside>
 
-    <!-- Center Canvas Area -->
+    <!-- Center Canvas -->
     <main id="canvas-container" class="flex-1 bg-slate-200/70 flex items-center justify-center p-3 overflow-auto relative">
       <canvas id="planCanvas" width="960" height="720" class="bg-white rounded-xl shadow-lg border border-slate-300 max-w-full max-h-full"></canvas>
     </main>
 
-    <!-- Right BOQ & Engineering Check Sidebar -->
+    <!-- Right BOQ Sidebar -->
     <aside class="w-72 bg-white border-l border-slate-200 flex flex-col overflow-y-auto shrink-0 p-3 space-y-3 text-xs">
 
       <div class="bg-slate-900 text-white rounded-xl p-3 space-y-2 shadow-sm">
@@ -290,7 +293,6 @@
         </div>
       </div>
 
-      <!-- Engineering Checks -->
       <div class="space-y-1.5">
         <div class="font-bold text-slate-700 flex items-center justify-between">
           <span>🛡️ ตรวจสอบทางวิศวกรรม</span>
@@ -298,7 +300,6 @@
         <div id="eng-warnings" class="space-y-1.5"></div>
       </div>
 
-      <!-- Usage Guide -->
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1 text-[11px] text-slate-600 leading-relaxed">
         <div class="font-bold text-slate-800">💡 วิธีใช้งานเบื้องต้น</div>
         <p>• <b>ระดับ 0:</b> คลิกจุดตัดกริดเพื่อวางฐานรากและเสาตอม่อ</p>
@@ -380,7 +381,6 @@
     const activePointers = new Map();
     let prevPinchDist = null;
 
-    // Procedural Concrete Texture
     const CONCRETE_TEX = (() => {
       const make = (baseRGB, grainAmp, speckleAmp, pores) => {
         const sz = 160;
@@ -792,7 +792,6 @@
       restoreFloorMemory(currentFloor); restoreStairMemory(); renderGridControls(); saveState(); updateAll();
     }
 
-    // ---------- การคำนวณบันไดตัว U และตรวจสอบทางวิศวกรรม ----------
     function getStairMetrics(st) {
       const fl = st.floor || 1;
       const floorH = LEVEL_Z[fl + 1] - LEVEL_Z[fl];
@@ -836,14 +835,12 @@
 
       const [lbW, lbD] = (st.lbSize || '0.20x0.35').split('x').map(Number);
 
-      // Volumes
       const waistVol = 2 * (flightWidth * slopeLen * waist);
       const stepsVol = 2 * (flightWidth * reqRunLen * (actualRiserM / 2));
       const landingVol = bayWidth * landingW * landingDEff;
       const lbVol = bayWidth * lbW * lbD;
       const stairConcVol = waistVol + stepsVol + landingVol;
 
-      // Tributary Line Load on Landing Beam (LB)
       const stairLL = Math.max(300, loadLL);
       const wWaist = (waist * 2400) / cosTheta;
       const wSteps = (actualRiserM / 2) * 2400;
@@ -914,280 +911,6 @@
       }
     }
 
-    // ---------- 3D Engine บันไดตัว U และการคลิกวางบน Canvas ----------
-    function orientOutward(pts, faces) {
-      const c = [0, 1, 2].map(k => pts.reduce((s, p) => s + p[k], 0) / pts.length);
-      return faces.map(f => {
-        const [a, b, d] = [pts[f[0]], pts[f[1]], pts[f[2]]];
-        const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
-        const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-        const dot = n[0] * (a[0] - c[0]) + n[1] * (a[1] - c[1]) + n[2] * (a[2] - c[2]);
-        return dot < 0 ? f.slice().reverse() : f;
-      });
-    }
-
-    function pushSolid(items, pts, texKey, cx, cy) {
-      const faces = orientOutward(pts, [
-        [0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4],
-        [2, 3, 7, 6], [1, 2, 6, 5], [3, 0, 4, 7]
-      ]);
-      pushPolyhedron(items, pts, faces, texKey, 1, cx, cy);
-    }
-
-    function pushStepWedge(items, P, uB, uA, va, vb, zB, zT, cx, cy) {
-      const pts = [
-        P(uB, va, zB), P(uB, vb, zB),
-        P(uB, va, zT), P(uB, vb, zT),
-        P(uA, va, zT), P(uA, vb, zT)
-      ];
-      const faces = orientOutward(pts, [
-        [0, 1, 3, 2],
-        [2, 3, 5, 4],
-        [0, 4, 5, 1],
-        [0, 2, 4], [1, 5, 3]
-      ]);
-      pushPolyhedron(items, pts, faces, 'stair', 1, cx, cy);
-    }
-
-    function pushUStair3D(items, st, xs, ys, cx, cy) {
-      const m = getStairMetrics(st);
-      const ns = m.isNS;
-      const u0 = ns ? ys[st.j] : xs[st.i], u1 = ns ? ys[st.j + 1] : xs[st.i + 1];
-      const v0 = ns ? xs[st.i] : ys[st.j], v1 = ns ? xs[st.i + 1] : ys[st.j + 1];
-      const P = (u, v, z) => ns ? [v, u, z] : [u, v, z];
-      const R = (ua, ub, va, vb, zb, zt) => {
-        const ul = Math.min(ua, ub), uh = Math.max(ua, ub), vl = Math.min(va, vb), vh = Math.max(va, vb);
-        return ns ? rectPts(vl, ul, vh, uh, zb, zt) : rectPts(ul, vl, uh, vh, zb, zt);
-      };
-
-      const { zBot, zMid, zTop, stepH, waistVert, treadsPerFlight } = m;
-      const isFlat = m.soffitType === 'flat';
-      const dEff = m.landingDEff;
-
-      const landHigh = (st.dir === 'S' || st.dir === 'E');
-      const Lw = m.effectiveLandingW;
-      const landLo = landHigh ? u1 - Lw : u0;
-      const landHi = landHigh ? u1 : u0 + Lw;
-      const edge = landHigh ? landLo : landHi;
-      const sFar = landHigh ? u0 : u1;
-      const sign = landHigh ? 1 : -1;
-      const L = Math.abs(edge - sFar);
-      const tread = L / treadsPerFlight;
-
-      const f1a = v0 + 0.05, f1b = f1a + m.flightWidth;
-      const f2b = v1 - 0.05, f2a = f2b - m.flightWidth;
-
-      pushPrism(items, R(edge - m.lbW / 2, edge + m.lbW / 2, v0, v1, zMid - m.lbD, zMid), 'structural', 1, cx, cy);
-      pushPrism(items, R(landLo, landHi, v0 + 0.05, v1 - 0.05, zMid - dEff, zMid), 'stair', 1, cx, cy);
-
-      if (isFlat) {
-        const zL = zMid - dEff;
-        const solid = (va, vb, uS, uE, zbS, zbE, ztS, ztE) => [
-          P(uS, va, zbS), P(uS, vb, zbS), P(uE, vb, zbE), P(uE, va, zbE),
-          P(uS, va, ztS), P(uS, vb, ztS), P(uE, vb, ztE), P(uE, va, ztE)
-        ];
-        pushSolid(items, solid(f1a, f1b, sFar, edge, zBot - waistVert, zL, zBot, zMid - stepH), 'stair', cx, cy);
-        pushSolid(items, solid(f2a, f2b, edge, sFar, zL, zTop - stepH - waistVert, zMid, zTop - stepH), 'stair', cx, cy);
-
-        for (let k = 0; k < treadsPerFlight; k++) {
-          pushStepWedge(items, P, sFar + sign * k * tread, sFar + sign * (k + 1) * tread,
-            f1a, f1b, zBot + k * stepH, zBot + (k + 1) * stepH, cx, cy);
-          pushStepWedge(items, P, edge - sign * k * tread, edge - sign * (k + 1) * tread,
-            f2a, f2b, zMid + k * stepH, zMid + (k + 1) * stepH, cx, cy);
-        }
-      } else {
-        for (let k = 0; k < treadsPerFlight; k++) {
-          const z1Top = zBot + (k + 1) * stepH;
-          const z1Bot = Math.max(zBot, z1Top - stepH - m.waist);
-          pushPrism(items, R(sFar + sign * k * tread, sFar + sign * (k + 1) * tread, f1a, f1b, z1Bot, z1Top), 'stair', 1, cx, cy);
-
-          const z2Top = zMid + (k + 1) * stepH;
-          const z2Bot = Math.max(zMid - m.landingD, z2Top - stepH - m.waist);
-          pushPrism(items, R(edge - sign * k * tread, edge - sign * (k + 1) * tread, f2a, f2b, z2Bot, z2Top), 'stair', 1, cx, cy);
-        }
-      }
-    }
-
-    function getGridCoords() {
-      const scale = getScale();
-      const xs = [OFFSET_X];
-      for (let i = 0; i < gridX.length; i++) xs.push(xs[i] + gridX[i] * scale);
-      const ys = [OFFSET_Y];
-      for (let j = 0; j < gridY.length; j++) ys.push(ys[j] + gridY[j] * scale);
-      return { xs, ys, scale };
-    }
-
-    function getFootingDims(f) {
-      if (f.w && f.l && f.d) return { w: f.w, l: f.l, d: f.d };
-      const parts = (f.size || '1.00x1.00x0.30').split('x').map(Number);
-      return { w: parts[0] || 1.0, l: parts[1] || 1.0, d: parts[2] || 0.3 };
-    }
-
-    function getColDims(c) {
-      if (c.w && c.l) return { w: c.w, l: c.l, h: c.h || DEFAULT_COL_H[c.floor] || 3.2 };
-      const parts = (c.size || '0.20x0.20').split('x').map(Number);
-      return { w: parts[0] || 0.2, l: parts[1] || 0.2, h: c.h || DEFAULT_COL_H[c.floor] || 3.2 };
-    }
-
-    canvas.addEventListener('pointerdown', (e) => {
-      if (viewMode === '3d') return;
-      const rect = canvas.getBoundingClientRect();
-      const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
-      const my = (e.clientY - rect.top) * (canvas.height / rect.height);
-      const { xs, ys } = getGridCoords();
-
-      if (currentTool === 'footing' || currentTool === 'column' || currentTool === 'beam') {
-        let best = null, minDist = SNAP_RADIUS;
-        for (let i = 0; i < xs.length; i++) {
-          for (let j = 0; j < ys.length; j++) {
-            const d = Math.hypot(mx - xs[i], my - ys[j]);
-            if (d < minDist) { minDist = d; best = { i, j, gx: xs[i], gy: ys[j] }; }
-          }
-        }
-        if (!best) return;
-
-        if (currentTool === 'footing' && currentFloor === 0) {
-          pushHistory();
-          const spec = getSelectedFootingSpec();
-          const idx = footings.findIndex(f => f.i === best.i && f.j === best.j);
-          if (idx >= 0) footings.splice(idx, 1);
-          footings.push({ i: best.i, j: best.j, gx: best.gx, gy: best.gy, ...spec });
-          saveState(); updateAll();
-        } else if (currentTool === 'column' && currentFloor <= 2) {
-          pushHistory();
-          const spec = getSelectedColSpec();
-          const idx = columns.findIndex(c => c.floor === currentFloor && c.i === best.i && c.j === best.j);
-          if (idx >= 0) columns.splice(idx, 1);
-          columns.push({ floor: currentFloor, i: best.i, j: best.j, gx: best.gx, gy: best.gy, ...spec });
-          saveState(); updateAll();
-        } else if (currentTool === 'beam' && currentFloor >= 1) {
-          if (!beamStart) {
-            beamStart = best;
-            draw();
-          } else {
-            if (beamStart.i !== best.i || beamStart.j !== best.j) {
-              if (beamStart.i !== best.i && beamStart.j !== best.j) {
-                alert('คานเฉียงยังไม่รองรับ กรุณาวางตามแนวแกน');
-                beamStart = null; draw(); return;
-              }
-              pushHistory();
-              const gridLen = Math.hypot(best.gx - beamStart.gx, best.gy - beamStart.gy) / getScale();
-              const spec = getSelectedBeamSpec(gridLen);
-              const idx = beams.findIndex(b => b.floor === currentFloor &&
-                ((b.start.i === beamStart.i && b.start.j === beamStart.j && b.end.i === best.i && b.end.j === best.j) ||
-                 (b.start.i === best.i && b.start.j === best.j && b.end.i === beamStart.i && b.end.j === beamStart.j)));
-              if (idx >= 0) beams.splice(idx, 1);
-              beams.push({ floor: currentFloor, start: beamStart, end: best, ...spec });
-              saveState(); updateAll();
-            }
-            beamStart = null;
-            draw();
-          }
-        }
-      } else if (currentTool === 'slab' || currentTool === 'stair') {
-        if (currentFloor < 1) return;
-        let bayI = -1, bayJ = -1;
-        for (let i = 0; i < gridX.length; i++) if (mx >= xs[i] && mx <= xs[i + 1]) bayI = i;
-        for (let j = 0; j < gridY.length; j++) if (my >= ys[j] && my <= ys[j + 1]) bayJ = j;
-        if (bayI < 0 || bayJ < 0) return;
-
-        if (currentTool === 'slab') {
-          if (hasVoidAt(currentFloor, bayI, bayJ)) {
-            alert('ช่องนี้มีปล่องบันได (VOID) จากชั้นล่างขึ้นมาครับ');
-            return;
-          }
-          pushHistory();
-          const [tag, thickStr, fill, textCol, modeRaw] = document.getElementById('slab-type').value.split('|');
-          const thick = parseFloat(thickStr);
-          const mode = modeRaw || 'auto';
-          const customDir = document.getElementById('slab-dir').value;
-          const elevOffset = parseFloat(document.getElementById('slab-elev').value) || 0;
-          const idx = slabs.findIndex(s => s.floor === currentFloor && s.i === bayI && s.j === bayJ);
-          if (idx >= 0) slabs.splice(idx, 1);
-          slabs.push({ floor: currentFloor, i: bayI, j: bayJ, w: gridX[bayI], h: gridY[bayJ], tag, thick, fill, textCol, mode, customDir, elevOffset });
-          saveState(); updateAll();
-        } else if (currentTool === 'stair' && (currentFloor === 1 || currentFloor === 2)) {
-          pushHistory();
-          const soffitType = document.getElementById('stair-soffit').value || 'flat';
-          const dir = document.getElementById('stair-dir').value || 'N';
-          const riserCm = Math.max(10, parseFloat(document.getElementById('stair-riser').value) || 17.5);
-          const treadCm = Math.max(15, parseFloat(document.getElementById('stair-tread').value) || 25.0);
-          const landingW = Math.max(0.60, parseFloat(document.getElementById('stair-landing-w').value) || 1.10);
-          const landingD = Math.max(0.10, parseFloat(document.getElementById('stair-landing-d').value) || 0.15);
-          const waist = Math.max(0.10, parseFloat(document.getElementById('stair-waist').value) || 0.15);
-          const lbSize = document.getElementById('stair-lb').value || '0.20x0.35';
-
-          const idx = stairs.findIndex(st => st.floor === currentFloor && st.i === bayI && st.j === bayJ);
-          if (idx >= 0) stairs.splice(idx, 1);
-          stairs.push({ floor: currentFloor, i: bayI, j: bayJ, soffitType, dir, riserCm, treadCm, landingW, landingD, waist, lbSize });
-
-          slabs = slabs.filter(s => !(s.floor === currentFloor + 1 && s.i === bayI && s.j === bayJ));
-          saveState(); updateAll();
-        }
-      }
-    });
-
-    function rectPts(x0, y0, x1, y1, z0, z1) {
-      return [
-        [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
-        [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]
-      ];
-    }
-
-    function project3D(p, cx, cy, scale3D) {
-      const dx = p[0] - cx, dy = p[1] - cy, dz = p[2];
-      const x1 = dx * Math.cos(rotZ) - dy * Math.sin(rotZ);
-      const y1 = dx * Math.sin(rotZ) + dy * Math.cos(rotZ);
-      const y2 = y1 * Math.cos(rotX) - dz * Math.sin(rotX);
-      const z2 = y1 * Math.sin(rotX) + dz * Math.cos(rotX);
-      return {
-        sx: canvas.width / 2 + x1 * scale3D,
-        sy: canvas.height / 2 + y2 * scale3D,
-        depth: z2
-      };
-    }
-
-    function pushPolyhedron(items, pts, faces, texKey, alpha, cx, cy) {
-      const scale3D = getScale() * zoom3D * 1.15;
-      const proj = pts.map(p => project3D(p, cx, cy, scale3D));
-
-      faces.forEach(f => {
-        const p0 = pts[f[0]], p1 = pts[f[1]], p2 = pts[f[2]];
-        const u = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
-        const v = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
-        const nx = u[1] * v[2] - u[2] * v[1];
-        const ny = u[2] * v[0] - u[0] * v[2];
-        const nz = u[0] * v[1] - u[1] * v[0];
-        const nLen = Math.hypot(nx, ny, nz) || 1;
-
-        const nx1 = (nx / nLen) * Math.cos(rotZ) - (ny / nLen) * Math.sin(rotZ);
-        const ny1 = (nx / nLen) * Math.sin(rotZ) + (ny / nLen) * Math.cos(rotZ);
-        const nz2 = ny1 * Math.sin(rotX) + (nz / nLen) * Math.cos(rotX);
-
-        if (nz2 <= -0.05) return;
-
-        const light = Math.max(0.35, Math.min(1.0, 0.55 + nx1 * -0.25 + nz2 * 0.45));
-        const avgDepth = f.reduce((sum, idx) => sum + proj[idx].depth, 0) / f.length;
-
-        items.push({
-          poly: f.map(idx => ({ x: proj[idx].sx, y: proj[idx].sy })),
-          depth: avgDepth,
-          texKey,
-          light,
-          alpha
-        });
-      });
-    }
-
-    function pushPrism(items, pts, texKey, alpha, cx, cy) {
-      const faces = [
-        [0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4],
-        [2, 3, 7, 6], [1, 2, 6, 5], [3, 0, 4, 7]
-      ];
-      pushPolyhedron(items, pts, faces, texKey, alpha, cx, cy);
-    }
-
-    // ---------- BOQ, Export CSV, การควบคุม UI และ Render 2D/3D ----------
     function calculateBOQ() {
       let totalFootings = footings.length;
       let totalPiles = 0;
@@ -1374,9 +1097,9 @@
 
       const badges = ['ฐานราก/ตอม่อ', 'ชั้น 1 (±0.00ม.)', 'ชั้น 2 (+3.20ม.)', 'หลังคา (+6.40ม.)'];
       document.getElementById('stage-badge').innerText = badges[currentFloor] || '';
-      document.getElementById('col-tool-label').innerText = currentFloor === 0 ? 'เสาตอม่อ (Pedestal)' : `เสาชั้น ${currentFloor} (Column)`;
-      document.getElementById('beam-tool-label').innerText = currentFloor === 1 ? 'คานคอดิน (GB)' : (currentFloor === 3 ? 'คานรับหลังคา (RB)' : 'คานชั้น 2 (B)');
-      document.getElementById('slab-tool-label').innerText = currentFloor === 3 ? 'หลังคา (Roof)' : `พื้นชั้น ${currentFloor} (Slab)`;
+      document.getElementById('col-tool-label').innerText = currentFloor === 0 ? '🏛️ เสาตอม่อ (Pedestal)' : `🏛️ เสาชั้น ${currentFloor} (Column)`;
+      document.getElementById('beam-tool-label').innerText = currentFloor === 1 ? '📏 คานคอดิน (GB)' : (currentFloor === 3 ? '📏 คานรับหลังคา (RB)' : '📏 คานชั้น 2 (B)');
+      document.getElementById('slab-tool-label').innerText = currentFloor === 3 ? '⬜ หลังคา (Roof)' : `⬜ พื้นชั้น ${currentFloor} (Slab)`;
 
       if (currentFloor === 0) setTool('footing');
       else if (currentFloor === 3 && (currentTool === 'stair' || currentTool === 'column')) setTool('beam');
@@ -1451,11 +1174,127 @@
       draw();
     }
 
-    // 3D Orbit & Zoom Controls
-    canvas.addEventListener('pointerdown', e => {
-      if (viewMode !== '3d') return;
-      canvas.setPointerCapture(e.pointerId);
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    function getGridCoords() {
+      const scale = getScale();
+      const xs = [OFFSET_X];
+      for (let i = 0; i < gridX.length; i++) xs.push(xs[i] + gridX[i] * scale);
+      const ys = [OFFSET_Y];
+      for (let j = 0; j < gridY.length; j++) ys.push(ys[j] + gridY[j] * scale);
+      return { xs, ys, scale };
+    }
+
+    function getFootingDims(f) {
+      if (f.w && f.l && f.d) return { w: f.w, l: f.l, d: f.d };
+      const parts = (f.size || '1.00x1.00x0.30').split('x').map(Number);
+      return { w: parts[0] || 1.0, l: parts[1] || 1.0, d: parts[2] || 0.3 };
+    }
+
+    function getColDims(c) {
+      if (c.w && c.l) return { w: c.w, l: c.l, h: c.h || DEFAULT_COL_H[c.floor] || 3.2 };
+      const parts = (c.size || '0.20x0.20').split('x').map(Number);
+      return { w: parts[0] || 0.2, l: parts[1] || 0.2, h: c.h || DEFAULT_COL_H[c.floor] || 3.2 };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (viewMode === '3d') {
+        canvas.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        return;
+      }
+      const rect = canvas.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const { xs, ys } = getGridCoords();
+
+      if (currentTool === 'footing' || currentTool === 'column' || currentTool === 'beam') {
+        let best = null, minDist = SNAP_RADIUS;
+        for (let i = 0; i < xs.length; i++) {
+          for (let j = 0; j < ys.length; j++) {
+            const d = Math.hypot(mx - xs[i], my - ys[j]);
+            if (d < minDist) { minDist = d; best = { i, j, gx: xs[i], gy: ys[j] }; }
+          }
+        }
+        if (!best) return;
+
+        if (currentTool === 'footing' && currentFloor === 0) {
+          pushHistory();
+          const spec = getSelectedFootingSpec();
+          const idx = footings.findIndex(f => f.i === best.i && f.j === best.j);
+          if (idx >= 0) footings.splice(idx, 1);
+          footings.push({ i: best.i, j: best.j, gx: best.gx, gy: best.gy, ...spec });
+          saveState(); updateAll();
+        } else if (currentTool === 'column' && currentFloor <= 2) {
+          pushHistory();
+          const spec = getSelectedColSpec();
+          const idx = columns.findIndex(c => c.floor === currentFloor && c.i === best.i && c.j === best.j);
+          if (idx >= 0) columns.splice(idx, 1);
+          columns.push({ floor: currentFloor, i: best.i, j: best.j, gx: best.gx, gy: best.gy, ...spec });
+          saveState(); updateAll();
+        } else if (currentTool === 'beam' && currentFloor >= 1) {
+          if (!beamStart) {
+            beamStart = best;
+            draw();
+          } else {
+            if (beamStart.i !== best.i || beamStart.j !== best.j) {
+              if (beamStart.i !== best.i && beamStart.j !== best.j) {
+                alert('คานเฉียงยังไม่รองรับ กรุณาวางตามแนวแกน');
+                beamStart = null; draw(); return;
+              }
+              pushHistory();
+              const gridLen = Math.hypot(best.gx - beamStart.gx, best.gy - beamStart.gy) / getScale();
+              const spec = getSelectedBeamSpec(gridLen);
+              const idx = beams.findIndex(b => b.floor === currentFloor &&
+                ((b.start.i === beamStart.i && b.start.j === beamStart.j && b.end.i === best.i && b.end.j === best.j) ||
+                 (b.start.i === best.i && b.start.j === best.j && b.end.i === beamStart.i && b.end.j === beamStart.j)));
+              if (idx >= 0) beams.splice(idx, 1);
+              beams.push({ floor: currentFloor, start: beamStart, end: best, ...spec });
+              saveState(); updateAll();
+            }
+            beamStart = null;
+            draw();
+          }
+        }
+      } else if (currentTool === 'slab' || currentTool === 'stair') {
+        if (currentFloor < 1) return;
+        let bayI = -1, bayJ = -1;
+        for (let i = 0; i < gridX.length; i++) if (mx >= xs[i] && mx <= xs[i + 1]) bayI = i;
+        for (let j = 0; j < gridY.length; j++) if (my >= ys[j] && my <= ys[j + 1]) bayJ = j;
+        if (bayI < 0 || bayJ < 0) return;
+
+        if (currentTool === 'slab') {
+          if (hasVoidAt(currentFloor, bayI, bayJ)) {
+            alert('ช่องนี้มีปล่องบันได (VOID) จากชั้นล่างขึ้นมาครับ');
+            return;
+          }
+          pushHistory();
+          const [tag, thickStr, fill, textCol, modeRaw] = document.getElementById('slab-type').value.split('|');
+          const thick = parseFloat(thickStr);
+          const mode = modeRaw || 'auto';
+          const customDir = document.getElementById('slab-dir').value;
+          const elevOffset = parseFloat(document.getElementById('slab-elev').value) || 0;
+          const idx = slabs.findIndex(s => s.floor === currentFloor && s.i === bayI && s.j === bayJ);
+          if (idx >= 0) slabs.splice(idx, 1);
+          slabs.push({ floor: currentFloor, i: bayI, j: bayJ, w: gridX[bayI], h: gridY[bayJ], tag, thick, fill, textCol, mode, customDir, elevOffset });
+          saveState(); updateAll();
+        } else if (currentTool === 'stair' && (currentFloor === 1 || currentFloor === 2)) {
+          pushHistory();
+          const soffitType = document.getElementById('stair-soffit').value || 'flat';
+          const dir = document.getElementById('stair-dir').value || 'N';
+          const riserCm = Math.max(10, parseFloat(document.getElementById('stair-riser').value) || 17.5);
+          const treadCm = Math.max(15, parseFloat(document.getElementById('stair-tread').value) || 25.0);
+          const landingW = Math.max(0.60, parseFloat(document.getElementById('stair-landing-w').value) || 1.10);
+          const landingD = Math.max(0.10, parseFloat(document.getElementById('stair-landing-d').value) || 0.15);
+          const waist = Math.max(0.10, parseFloat(document.getElementById('stair-waist').value) || 0.15);
+          const lbSize = document.getElementById('stair-lb').value || '0.20x0.35';
+
+          const idx = stairs.findIndex(st => st.floor === currentFloor && st.i === bayI && st.j === bayJ);
+          if (idx >= 0) stairs.splice(idx, 1);
+          stairs.push({ floor: currentFloor, i: bayI, j: bayJ, soffitType, dir, riserCm, treadCm, landingW, landingD, waist, lbSize });
+
+          slabs = slabs.filter(s => !(s.floor === currentFloor + 1 && s.i === bayI && s.j === bayJ));
+          saveState(); updateAll();
+        }
+      }
     });
 
     canvas.addEventListener('pointermove', e => {
@@ -1746,6 +1585,167 @@
       if (beamStart) {
         ctx.fillStyle = '#dc2626';
         ctx.beginPath(); ctx.arc(beamStart.gx, beamStart.gy, 6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function rectPts(x0, y0, x1, y1, z0, z1) {
+      return [
+        [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+        [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]
+      ];
+    }
+
+    function project3D(p, cx, cy, scale3D) {
+      const dx = p[0] - cx, dy = p[1] - cy, dz = p[2];
+      const x1 = dx * Math.cos(rotZ) - dy * Math.sin(rotZ);
+      const y1 = dx * Math.sin(rotZ) + dy * Math.cos(rotZ);
+      const y2 = y1 * Math.cos(rotX) - dz * Math.sin(rotX);
+      const z2 = y1 * Math.sin(rotX) + dz * Math.cos(rotX);
+      return {
+        sx: canvas.width / 2 + x1 * scale3D,
+        sy: canvas.height / 2 + y2 * scale3D,
+        depth: z2
+      };
+    }
+
+    function pushPolyhedron(items, pts, faces, texKey, alpha, cx, cy) {
+      const scale3D = getScale() * zoom3D * 1.15;
+      const proj = pts.map(p => project3D(p, cx, cy, scale3D));
+
+      faces.forEach(f => {
+        const p0 = pts[f[0]], p1 = pts[f[1]], p2 = pts[f[2]];
+        const u = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+        const v = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
+        const nx = u[1] * v[2] - u[2] * v[1];
+        const ny = u[2] * v[0] - u[0] * v[2];
+        const nz = u[0] * v[1] - u[1] * v[0];
+        const nLen = Math.hypot(nx, ny, nz) || 1;
+
+        const nx1 = (nx / nLen) * Math.cos(rotZ) - (ny / nLen) * Math.sin(rotZ);
+        const ny1 = (nx / nLen) * Math.sin(rotZ) + (ny / nLen) * Math.cos(rotZ);
+        const nz2 = ny1 * Math.sin(rotX) + (nz / nLen) * Math.cos(rotX);
+
+        if (nz2 <= -0.05) return;
+
+        const light = Math.max(0.35, Math.min(1.0, 0.55 + nx1 * -0.25 + nz2 * 0.45));
+        const avgDepth = f.reduce((sum, idx) => sum + proj[idx].depth, 0) / f.length;
+
+        items.push({
+          poly: f.map(idx => ({ x: proj[idx].sx, y: proj[idx].sy })),
+          depth: avgDepth,
+          texKey,
+          light,
+          alpha
+        });
+      });
+    }
+
+    function pushPrism(items, pts, texKey, alpha, cx, cy) {
+      const faces = [
+        [0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4],
+        [2, 3, 7, 6], [1, 2, 6, 5], [3, 0, 4, 7]
+      ];
+      pushPolyhedron(items, pts, faces, texKey, alpha, cx, cy);
+    }
+
+    function orientOutward(pts, faces) {
+      const c = [0, 1, 2].map(k => pts.reduce((s, p) => s + p[k], 0) / pts.length);
+      return faces.map(f => {
+        const [a, b, d] = [pts[f[0]], pts[f[1]], pts[f[2]]];
+        const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+        const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        const dot = n[0] * (a[0] - c[0]) + n[1] * (a[1] - c[1]) + n[2] * (a[2] - c[2]);
+        return dot < 0 ? f.slice().reverse() : f;
+      });
+    }
+
+    function pushUStair3D(items, st, xs, ys, cx, cy) {
+      const m = getStairMetrics(st);
+      const ns = m.isNS;
+      const u0 = ns ? ys[st.j] : xs[st.i], u1 = ns ? ys[st.j + 1] : xs[st.i + 1];
+      const v0 = ns ? xs[st.i] : ys[st.j], v1 = ns ? xs[st.i + 1] : ys[st.j + 1];
+      const P = (u, v, z) => ns ? [v, u, z] : [u, v, z];
+      const R = (ua, ub, va, vb, zb, zt) => {
+        const ul = Math.min(ua, ub), uh = Math.max(ua, ub), vl = Math.min(va, vb), vh = Math.max(va, vb);
+        return ns ? rectPts(vl, ul, vh, uh, zb, zt) : rectPts(ul, vl, uh, vh, zb, zt);
+      };
+
+      const { zBot, zMid, zTop, stepH, waistVert, treadsPerFlight } = m;
+      const isFlat = m.soffitType === 'flat';
+      const dEff = m.landingDEff;
+
+      const landHigh = (st.dir === 'S' || st.dir === 'E');
+      const Lw = m.effectiveLandingW;
+      const landLo = landHigh ? u1 - Lw : u0;
+      const landHi = landHigh ? u1 : u0 + Lw;
+      const edge = landHigh ? landLo : landHi;
+      const sFar = landHigh ? u0 : u1;
+      const sign = landHigh ? 1 : -1;
+      const L = Math.abs(edge - sFar);
+      const tread = L / treadsPerFlight;
+
+      const f1a = v0 + 0.05, f1b = f1a + m.flightWidth;
+      const f2b = v1 - 0.05, f2a = f2b - m.flightWidth;
+
+      // คานรับชานพัก (LB) และแผ่นชานพัก
+      pushPrism(items, R(edge - m.lbW / 2, edge + m.lbW / 2, v0, v1, zMid - m.lbD, zMid - dEff), 'structural', 1, cx, cy);
+      pushPrism(items, R(landLo, landHi, v0 + 0.05, v1 - 0.05, zMid - dEff, zMid), 'stair', 1, cx, cy);
+
+      // ก้อนขั้นบันไดชิ้นเดียว (รวมลูกตั้ง + ลูกนอน + ท้องเอียง ไม่มีหน้าซ้อนทับกัน)
+      const pushSingleStep = (va, vb, uStart, uEnd, zTreadBot, zTreadTop, zSoffitStart, zSoffitEnd) => {
+        const pts = [
+          P(uStart, va, zSoffitStart),
+          P(uStart, vb, zSoffitStart),
+          P(uEnd,   vb, zSoffitEnd),
+          P(uEnd,   va, zSoffitEnd),
+          P(uStart, va, zTreadBot),
+          P(uStart, vb, zTreadBot),
+          P(uStart, va, zTreadTop),
+          P(uStart, vb, zTreadTop),
+          P(uEnd,   va, zTreadTop),
+          P(uEnd,   vb, zTreadTop)
+        ];
+        const faces = orientOutward(pts, [
+          [4, 5, 7, 6],
+          [6, 7, 9, 8],
+          [0, 3, 2, 1],
+          [0, 4, 6, 8, 3],
+          [1, 2, 9, 7, 5]
+        ]);
+        pushPolyhedron(items, pts, faces, 'stair', 1, cx, cy);
+      };
+
+      if (isFlat) {
+        const zL = zMid - dEff;
+        const slope = (zMid - zBot) / L;
+
+        for (let k = 0; k < treadsPerFlight; k++) {
+          const u1A = sFar + sign * k * tread;
+          const u1B = sFar + sign * (k + 1) * tread;
+          const z1TBot = zBot + k * stepH;
+          const z1TTop = zBot + (k + 1) * stepH;
+          const z1SBot = Math.max(zBot - 0.10, zBot + (k * tread) * slope - waistVert);
+          const z1STop = Math.min(zL, zBot + ((k + 1) * tread) * slope - waistVert);
+          pushSingleStep(f1a, f1b, u1A, u1B, z1TBot, z1TTop, z1SBot, z1STop);
+
+          const u2A = edge - sign * k * tread;
+          const u2B = edge - sign * (k + 1) * tread;
+          const z2TBot = zMid + k * stepH;
+          const z2TTop = zMid + (k + 1) * stepH;
+          const z2SBot = Math.max(zL, zMid + (k * tread) * slope - waistVert);
+          const z2STop = Math.min(zTop - 0.15, zMid + ((k + 1) * tread) * slope - waistVert);
+          pushSingleStep(f2a, f2b, u2A, u2B, z2TBot, z2TTop, z2SBot, z2STop);
+        }
+      } else {
+        for (let k = 0; k < treadsPerFlight; k++) {
+          const z1Top = zBot + (k + 1) * stepH;
+          const z1Bot = Math.max(zBot, z1Top - stepH - m.waist);
+          pushPrism(items, R(sFar + sign * k * tread, sFar + sign * (k + 1) * tread, f1a, f1b, z1Bot, z1Top), 'stair', 1, cx, cy);
+
+          const z2Top = zMid + (k + 1) * stepH;
+          const z2Bot = Math.max(zMid - m.landingD, z2Top - stepH - m.waist);
+          pushPrism(items, R(edge - sign * k * tread, edge - sign * (k + 1) * tread, f2a, f2b, z2Bot, z2Top), 'stair', 1, cx, cy);
+        }
       }
     }
 
