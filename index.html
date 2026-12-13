@@ -1,127 +1,97 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RC Plan Pro v8.6 — 2D CAD, Beam Line BMD/SFD, D/C Heatmap & ACI 318-25</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      @page { size: A3 landscape; margin: 6mm; }
+      body * { visibility: hidden; }
+      #canvas-container, #planCanvas {
+        visibility: visible !important;
+        position: fixed;
+        left: 0; top: 0;
+        width: 100vw; height: 100vh;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+      }
+    }
+    #planCanvas.mode-3d { cursor: grab; touch-action: none; }
+    #planCanvas.mode-3d:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans h-screen flex flex-col overflow-hidden">
 
-RC PLAN v8.6
-2D CAD, Beam Line BMD/SFD, D/C Heatmap & ACI 318-25
-ฐานราก/ตอม่อ
+  <!-- Top Navbar -->
+  <header class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between shadow-md shrink-0 gap-2 flex-wrap">
+    <div class="flex items-center gap-2.5">
+      <div class="bg-blue-600 text-white font-black px-2.5 py-1 rounded text-sm tracking-wide">RC PLAN v8.6</div>
+      <h1 class="font-bold text-sm hidden 2xl:block">2D CAD, Beam Line BMD/SFD, D/C Heatmap &amp; ACI 318-25</h1>
+      <span id="stage-badge" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-semibold px-2.5 py-0.5 rounded-full">ฐานราก/ตอม่อ</span>
+    </div>
 
-ผัง 2D CAD 📈 แนวคาน (BMD/SFD) 🌈 D/C แปลน 📐 แผ่นแบบ+รูปตัด 3D โมเดล
-ขาว-ดำ สี
-📄 รายการคำนวณ 💾 Save .JSON 📂 Load .JSON ↩ ย้อนกลับ 🖨️ พิมพ์แบบ 📥 BOQ
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <div class="bg-slate-800 p-1 rounded-lg flex items-center text-xs">
+        <button id="btn-view-2d" onclick="setViewMode('2d')" class="px-2.5 py-1 rounded-md bg-blue-600 text-white font-medium transition">ผัง 2D CAD</button>
+        <button id="btn-view-beamline" onclick="setViewMode('beamline')" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white font-medium transition" title="รูปด้านคานต่อเนื่อง + BMD / SFD / แอ่นตัว">📈 แนวคาน (BMD/SFD)</button>
+        <button id="btn-view-dc" onclick="setViewMode('dc')" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white font-medium transition" title="แสดงแถบสีอัตราส่วนกำลัง D/C">🌈 D/C แปลน</button>
+        <button id="btn-view-sheet" onclick="setViewMode('sheet')" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white font-medium transition">📐 แผ่นแบบ+รูปตัด</button>
+        <button id="btn-view-3d" onclick="setViewMode('3d')" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white font-medium transition">3D โมเดล</button>
+      </div>
 
+      <div class="bg-slate-800 p-1 rounded-lg flex items-center text-xs">
+        <button id="btn-style-bw" onclick="setLineStyle('bw')" class="px-2 py-1 rounded-md bg-slate-100 text-slate-900 font-bold transition">ขาว-ดำ</button>
+        <button id="btn-style-color" onclick="setLineStyle('color')" class="px-2 py-1 rounded-md text-slate-300 hover:text-white font-medium transition">สี</button>
+      </div>
 
+      <button onclick="openCalcReport()" class="bg-purple-600 hover:bg-purple-500 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold transition" title="สร้างเอกสารรายการคำนวณโครงสร้าง กฎกระทรวงฯ 2566 & ACI 318-25">📄 รายการคำนวณ</button>
+      <button onclick="saveProjectJSON()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold transition" title="บันทึกโปรเจกต์เป็นไฟล์ .JSON">💾 Save .JSON</button>
+      <button onclick="triggerLoadJSON()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold transition" title="เปิดไฟล์โปรเจกต์ .JSON">📂 Load .JSON</button>
+      <input id="json-file-input" type="file" accept=".json,application/json" onchange="handleLoadJSONFile(event)" class="hidden" />
 
-ชื่อโครงการ (แบบ & รายการคำนวณ)
-เลขแผ่นแบบ
-ระดับชั้นทำงาน (Floor Level) 11.50 x 11.50 ม.
-0. ฐานราก & เสาตอม่อ (-1.20 ม.) 1. โครงสร้างชั้น 1 (±0.00 ม.) 2. โครงสร้างชั้น 2 (+3.20 ม.) 3. โครงสร้างหลังคา (+6.40 ม.)
-📋 คัดลอกเสา/คานล่าง 🗑️ ล้างทั้งหมด
+      <button onclick="undoLast()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-2 py-1.5 rounded-lg font-medium transition">↩ ย้อนกลับ</button>
+      <button onclick="printBlueprint()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold transition">🖨️ พิมพ์แบบ</button>
+      <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold transition">📥 BOQ</button>
+    </div>
+  </header>
 
-ระยะช่วงเสา (Grid Span - ม.)
-แกน X (1, 2, 3...)
-+ ช่วง - ลบ
-แกน Y (A, B, C...)
-+ ช่วง - ลบ
-🧱 ฐานราก (Footing / Pile Cap) คลิกจุดตัด F1 ฐานแผ่ (1.00x1.00x0.30 ม.) F2 ฐานแผ่ (1.20x1.20x0.35 ม.) F1P ฐานเข็มเดี่ยว (0.80x0.80x0.45) F2P ฐานเข็มคู่ (0.80x1.50x0.50) F3P ฐานเข็ม 3 ต้น (1.40x1.40x0.55) F4P ฐานเข็ม 4 ต้น (1.50x1.50x0.60)
+  <!-- Main Workspace -->
+  <div class="flex-1 flex overflow-hidden">
 
-กว้าง W (ม.)
-ยาว L (ม.)
-หนา D (ม.)
+    <!-- Left Control Sidebar -->
+    <aside class="w-80 bg-white border-r border-slate-200 flex flex-col overflow-y-auto shrink-0 p-3 space-y-3 text-xs">
 
-จำนวนเสาเข็ม 0 (ฐานแผ่) 1 ต้น 2 ต้น 3 ต้น 4 ต้น
-หน้าตัดเสาเข็ม
+      <!-- Project Title & Floor Level -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
+        <div class="grid grid-cols-3 gap-1.5">
+          <div class="col-span-2">
+            <label class="text-[10px] font-semibold text-slate-500">ชื่อโครงการ (แบบ &amp; รายการคำนวณ)</label>
+            <input id="project-name" type="text" value="บ้านพักอาศัย คสล. 2 ชั้น" onchange="saveLoadSettings()" class="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs font-bold text-slate-800" />
+          </div>
+          <div>
+            <label class="text-[10px] font-semibold text-slate-500">เลขแผ่นแบบ</label>
+            <input id="sheet-no" type="text" value="S-01" onchange="saveLoadSettings()" class="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs font-mono font-bold text-slate-800" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-0.5">
+          <label class="font-bold text-slate-700">ระดับชั้นทำงาน (Floor Level)</label>
+          <span id="total-dim-badge" class="text-[11px] font-mono bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold">11.50 x 11.50 ม.</span>
+        </div>
+        <select id="floor-select" onchange="changeFloor(this.value)" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 text-sm focus:outline-none focus:border-blue-500">
+          <option value="0">0. ฐานราก &amp; เสาตอม่อ (-1.20 ม.)</option>
+          <option value="1">1. โครงสร้างชั้น 1 (±0.00 ม.)</option>
+          <option value="2">2. โครงสร้างชั้น 2 (+3.20 ม.)</option>
+          <option value="3">3. โครงสร้างหลังคา (+6.40 ม.)</option>
+        </select>
+        <div class="grid grid-cols-2 gap-1.5 pt-1">
+          <button onclick="copyFromBelow()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 py-1.5 px-2 rounded-lg font-semibold transition">📋 คัดลอกเสา/คานล่าง</button>
+          <button onclick="clearAll()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 py-1.5 px-2 rounded-lg font-semibold transition">🗑️ ล้างทั้งหมด</button>
+        </div>
+      </div>
 
-🔩 เหล็กเสริมฐานราก (กฎกระทรวง 2566) Cov=7.5ซม.
-
-ตะแกรงล่าง (2 ทิศ) DB12 (SD40) DB16 (SD40) DB20 (SD40)
-ระยะเรียง @ (ม.) @ 0.15 ม. @ 0.20 ม. @ 0.25 ม.
-
-ตะแกรงบน (ฐานเข็ม) ไม่มี DB12@0.20 DB12@0.15 DB16@0.20
-เหล็กรัดรอบข้างฐาน ไม่มี 1-RB9 รอบฐาน 2-RB9 รอบฐาน 2-DB12 รอบฐาน
-
-กำลังเข็ม Pa (ตัน/ต้น)
-ดินรับน้ำหนัก qa (ตัน/ม²)
-🏛️ เสาตอม่อ (Pedestal) คลิกจุดตัด PC1 เสาตอม่อ (0.25x0.25 ม.) C1 เสาหลัก (0.20x0.20 ม.) C2 เสาใหญ่ (0.25x0.25 ม.) C3 เสาแบน (0.20x0.30 ม.)
-
-กว้าง (ม.)
-ลึก (ม.)
-สูง H (ม.)
-
-🔩 เหล็กตอม่อ (ลากต่อเนื่องทะลุ GB ขึ้นทาบชั้น 1)
-
-เหล็กแกน (Main Bar) 4-DB12 4-DB16 6-DB16 8-DB16 4-DB20 8-DB20
-เหล็กปลอก (Ties) RB6 @ 0.15 ม. RB6 @ 0.20 ม. RB9 @ 0.15 ม.
-การเซด้านข้าง: ไม่เซ (Non-Sway: kLu/r ≤ 40) เซได้ (Sway: kLu/r ≤ 22)
-📏 คานคอดิน (GB) ลากหัว-ท้าย GB คานคอดิน (0.20x0.50 ม.) B1 คานหลัก (0.20x0.40 ม.) B2 คานซอย (0.15x0.35 ม.) RB คานหลังคา (0.15x0.30 ม.)
-
-กว้าง (ม.)
-ลึก (ม.)
-ระดับ (ม.)
-🔩 เหล็กเสริมคาน (Cov=3.0ซม. | ACI 318-25)
-
-เหล็กบน (Top) 2-DB12 2-DB16 3-DB16 2-DB20
-เหล็กล่าง (Bot) 2-DB12 2-DB16 3-DB16 3-DB20
-เหล็กปลอก RB6@0.15 RB6@0.20 RB9@0.15
-เหล็กเสริมพิเศษ (หัวเสา L/4 & กลางคาน) ไม่มีเสริมพิเศษ +1-DB16 เสริมพิเศษหัวเสา/กลางคาน +2-DB16 เสริมพิเศษหัวเสา/กลางคาน
-กำหนดความยาว BOQ เอง (เว้นว่าง = ตามกริด)
-
-⬜ พื้นชั้น 1 (Slab) ปูเต็มชั้น
-S1 พื้นหล่อในที่ (เช็ค Ly/Lx อัตโนมัติ) S1-1W พื้นทางเดียว One-Way S1-2W พื้นสองทาง Two-Way S2 พื้นห้องน้ำ/ระเบียง (ลดระดับ -0.05) GS พื้นวางบนดิน Slab on Ground SP พื้นสำเร็จรูป + Topping RF โครงหลังคาเหล็ก (Roof)
-
-หนา t (ม.)
-ทิศเหล็กหลัก ด้านสั้น Lx แกน X แกน Y
-ระดับ (ม.)
-🔩 เหล็กเสริมพื้น (หลัก & กันร้าว ≥ Ø8 มม.)
-
-เหล็กหลัก (Main) DB10 @ 0.20 ม. DB10 @ 0.15 ม. RB9 @ 0.15 ม. RB9 @ 0.20 ม. DB12 @ 0.20 ม.
-เหล็กกันร้าว (Temp) RB9 @ 0.20 ม. RB9 @ 0.25 ม. DB10 @ 0.25 ม. RB6 @ 0.20 (เตือน <8มม.)
-🪜 บันไดตัว U (U-Stair) คลิกในช่อง
-
-รูปแบบท้องบันได ท้องเรียบ (Flat Soffit) ท้องพับผ้า (Stepped)
-ทิศเดินขึ้นทอดแรก ขึ้นทิศเหนือ (N ▲) ขึ้นทิศใต้ (S ▼) ขึ้นทิศตะวันออก (E ►) ขึ้นทิศตะวันตก (W ◄)
-
-ลูกตั้ง R (ซม.)
-ลูกนอน T (ซม.)
-ท้องหนา (ม.)
-
-ชานพักกว้าง
-ชานพักหนา
-คาน LB
-แสดงน้ำหนักบรรทุก & ถ่ายโหลดลงเสา
-แสดงน้ำหนักคานตัวเอง (Self-Weight)
-
-SDL (kg/m²)
-LL (kg/m²)
-ผนัง (kg/m)
-
-แสดงผลบนผัง: โมเดล 🟧 น้ำหนักลงคาน (W kg/m) 🔀 ถ่ายแรงพื้น → คาน 📉 โมเมนต์ (BMD) 📊 แรงเฉือน (SFD)
-Load Case: ULS (1.4DL + 1.7LL) SLS (1.0DL + 1.0LL)
-
-📈 เลือกแนวคานต่อเนื่อง (Beam Line):
-แสดงรูปด้านคาน + โมเมนต์ดัด (BMD) + แรงเฉือน (SFD) + ระยะแอ่นตัว (δ)
-
-
-โหมดสีโมเดล 3D
-ผิวคอนกรีต 🌈 เฉดสี D/C
-SELECT Combo: ULS (1.4DL+1.7LL) X: 0.00 ม. Y: 0.00 ม.
-ฐานราก: 0 เสา: 0 คาน: 0 พื้น: 0 ● บันทึกอัตโนมัติ
-
-📊 สรุปปริมาณงาน (BOQ) D/C Max: 0.00
-
-ฐานราก / ตอม่อ:0 ฐาน / 0 ต้น
-เสาเข็มรวม:0 ต้น
-เสาชั้น 1 / ชั้น 2:0 / 0 ต้น
-ความยาวคานรวม:0.00 ม.
-พื้น / หลังคา / บันได:0 / 0 / 0 ชุด
-โหลดสูงสุดลงฐานราก:0.0 ตัน
-
-คอนกรีตรวม (Gross): 0.00 ลบ.ม.
-เหล็กเสริมรวม (Bar Cut): 0 กก.
-
-🔩 ตารางสั่งซื้อเหล็ก (Bar Cut List) +5% เผื่อตัด
-ยังไม่มีโครงสร้างในแปลน
-
-🛡️ ตรวจสอบตามกฎกระทรวง 2566 & ACI
-
-
-
-CALCULATION REPORT รายการคำนวณโครงสร้าง คสล. (กฎกระทรวงฯ พ.ศ. 2566 & ACI 318-25)
-🖨️ พิมพ์ / บันทึก PDF ✕ ปิด
+      <!-- Grid Span -->
+      <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-2.5 space-y-2">
+        <div class="flex items-center justify-
